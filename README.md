@@ -16,7 +16,7 @@ Der schnelle digitale Kniff-Block für 1–6 Spieler, direkt im Browser.
 
 - `index.html`: die komplette App (HTML, CSS, JS)
 - `sw.js`: Service Worker; bei neuen oder umbenannten Dateien die Cache-Version erhöhen
-- `shared/ios-nav.js`: gemeinsame Navigation wie in den anderen Apps
+- `/shared/ios-nav.js`: gemeinsame Navigation, zentral aus dem Repo `mvs2-bot.github.io` geladen
 - `icon.svg`, `icon-maskable.svg`, `icons/`: App-Icon im gemeinsamen Stil (Akzent Ziegelrot `#a63a32`)
 
 Teil des Dashboards [mvs2-bot.github.io](https://mvs2-bot.github.io/).
