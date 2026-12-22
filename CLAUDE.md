@@ -22,6 +22,7 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 | `manifest.json`, `icon.svg`, `icon-maskable.svg`, `icons/` | PWA |
 
 ## Hinweise
+- Würfel in der App (`openDice`, `rollPoints`): laufender Wurf in `state.roll` (Teil des Spielstands, von `normalize()` geprüft), Zufall nur über `w6()` (`crypto`).
 - Bestenliste in `localStorage['quickniff-history-v1']` (max. 200 Spiele, immer durch `normalizeHistory()` lesen), Eintrag über `recordGame()`; auch in Export/Import enthalten.
 - Der Block soll ohne Scrollen in eine Bildschirmhöhe passen (Regeln `max-height: 700px` und Querformat); Zellen deshalb 38 px hoch, die ganze Zeilenbreite ist Trefferfläche.
 

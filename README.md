@@ -8,6 +8,7 @@ Der schnelle digitale Kniff-Block für 1–6 Spieler, direkt im Browser.
 - **Automatische Summen:** Zwischensumme, Bonus (+35 ab 63 Punkten im oberen Block), Gesamtpunkte
 - **Zusatz-Kniff:** je +50 Punkte, sobald ein Kniff eingetragen ist
 - **Spieler:** hinzufügen, umbenennen, entfernen
+- **Würfel in der App:** bis zu drei Würfe mit kryptografischem Zufall, Würfel liegen lassen, die App zeigt die Punkte je freiem Feld; weiterer Kniff bringt +50 und zählt als Joker
 - **Bestenliste:** abgeschlossene Spiele werden gemerkt (Siege, Rekord, Schnitt, letzte Spiele), einzelne Spiele löschbar
 - **Am Zug:** Punkt markiert, wer dran ist; Ergebnis lässt sich teilen, Reihenfolge der Spieler ändern
 - **Sichern:** Spielstand bleibt im Local Storage; Export und Import als JSON-Datei

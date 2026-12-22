@@ -254,6 +254,24 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
 .modal-actions > * { flex: 1; }
 .modal-actions [hidden] { display: none; }
 
+/* Würfel in der App */
+.dice { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 6px; }
+.dice button { aspect-ratio: 1; border: 0; padding: 0; background: none; border-radius: 22%; transition: transform .15s ease-out; }
+.dice svg { display: block; width: 100%; height: 100%; }
+.dice rect { fill: var(--well); stroke: var(--line); stroke-width: 1; }
+.dice circle { fill: var(--ink); }
+.dice [aria-pressed="true"] rect { fill: var(--p1); stroke: var(--p1); }
+.dice [aria-pressed="true"] circle { fill: var(--on-p1); }
+.dice button:disabled { cursor: default; opacity: .45; }
+.dice .rolling { animation: roll .4s ease-out; }
+@keyframes roll { 0% { transform: translateY(-10px) rotate(-50deg) scale(.85); } 60% { transform: translateY(3px) rotate(10deg); } }
+.dice-hint { min-height: 20px; margin: 0 0 12px; font-size: 13px; color: var(--mute); text-align: center; }
+.fits { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.fits button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 11px; background: var(--well); color: var(--ink); font-size: 14px; text-align: left; }
+.fits strong { font-variant-numeric: tabular-nums; }
+.fits .best { background: var(--p1-soft); color: var(--p1); }
+.fits .nil, .fits .nil strong { color: var(--mute); font-weight: 400; }
+
 .toast {
   position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px);
   opacity: 0; pointer-events: none; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 999px;
@@ -330,6 +348,9 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
       <h1>QuicKniff</h1>
       <div class="sub" id="sub">Der schnelle digitale Kniff-Block</div>
     </div>
+    <button class="icon-btn" id="diceBtn" type="button" aria-label="Würfeln" title="Würfeln">
+      <svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01" stroke-width="2.6"/></svg>
+    </button>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Dunkle Darstellung" title="Hell / Dunkel">
       <svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
     </button>
@@ -370,7 +391,7 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
       <button class="btn ghost" id="importBtn" type="button">Wiederherstellen</button>
     </div>
     <input id="importFile" type="file" accept="application/json,.json" hidden>
-    <p class="note">Feld antippen, um Punkte einzutragen. Der Punkt vor dem Namen zeigt, wer dran ist. Namen antippen, um Spieler umzubenennen, zu verschieben oder zu entfernen. Fertige Partien landen automatisch in der Bestenliste, „Sichern“ nimmt sie mit. Die Bonus-Zeile zeigt, wie weit ein Spieler über oder unter dem Soll liegt (drei Würfel je Zahl, so reicht es genau für 63). Der Spielstand bleibt auf diesem Gerät gespeichert, der Bildschirm bleibt während des Spiels an.</p>
+    <p class="note">Feld antippen, um Punkte einzutragen. Ohne echte Würfel hilft der Würfel oben: bis zu dreimal würfeln, Würfel antippen zum Liegenlassen, dann das Feld wählen. Der Punkt vor dem Namen zeigt, wer dran ist. Namen antippen, um Spieler umzubenennen, zu verschieben oder zu entfernen. Fertige Partien landen automatisch in der Bestenliste, „Sichern“ nimmt sie mit. Die Bonus-Zeile zeigt, wie weit ein Spieler über oder unter dem Soll liegt (drei Würfel je Zahl, so reicht es genau für 63). Der Spielstand bleibt auf diesem Gerät gespeichert, der Bildschirm bleibt während des Spiels an.</p>
   </section>
 
 </main>
@@ -461,6 +482,10 @@ function normalize(x) {
    extraKniff: Math.min(9, Math.max(0, Math.floor(Number(p && (p.extraKniff ?? p.extraKniffel)) || 0)))
   };
  });
+ // Laufender Wurf (Würfel in der App)
+ const w = x.roll;
+ x.roll = w && x.players.some(p=>p.id===w.pid) && [1,2,3].includes(w.n) && Array.isArray(w.dice) && w.dice.length===5 && w.dice.every(d=>Number.isInteger(d) && d>=1 && d<=6)
+  ? { pid:w.pid, n:w.n, dice:w.dice, hold:w.dice.map((_,i)=>!!(w.hold && w.hold[i])) } : null;
  return x;
 }
 
@@ -669,6 +694,7 @@ function render() {
  $('sub').textContent = finished && gameDate() ? 'Partie vom '+gameDate() : 'Der schnelle digitale Kniff-Block';
  $('scoreboard').innerHTML = P.slice().sort((a,b)=>total(b)-total(a)).map(p=>
   `<li class="scoreline ${p.id===lead?'lead':''}"><span>${esc(p.name)}${p.id===lead?(finished?' gewinnt':' führt'):''}${done(p)&&!finished?' ist fertig':''}</span><strong>${total(p)} Punkte</strong></li>`).join('');
+ $('diceBtn').hidden = finished;
  renderHistory();
 }
 
@@ -693,6 +719,7 @@ function openModal(o) {
  modalAction = o.action || null;
  const a = $('modalAction');
  a.hidden = !modalAction;
+ a.disabled = false;
  if(modalAction) { a.textContent = modalAction.label; a.className = 'btn ' + (modalAction.cls || ''); }
  $('modal').style.transform = '';
  $('modalBackdrop').classList.add('open');
@@ -755,17 +782,72 @@ function openScore(pid, cid) {
  if(n) n.classList.add('picked');
 }
 
-function setScore(v) {
+function setScore(v, more) {
  const p = state.players.find(x=>x.id===active.pid);
  if(!p) return closeModal();
  const {pid, cid} = active, wasDone = allDone();
  const c = cid==='extra' ? EXTRA : CATS.find(x=>x.id===cid);
  remember();
- if(cid==='extra') p.extraKniff = v; else p.scores[cid] = v;
+ if(cid==='extra') p.extraKniff = v; else { p.scores[cid] = v; if(more) more(); if(state.roll && state.roll.pid===pid) state.roll = null; }
  closeModal(); commit(); flash(pid, cid);
  if(!wasDone && allDone()) { openResult(); return; }
  const what = cid==='extra' ? (v ? '+'+v*50 : '0') : (v===0 ? 'gestrichen' : v);
  toast(`${c.name}: ${what}`, UNDO);
+}
+
+/* ---------- Würfel in der App: bis zu drei Würfe, Würfel antippen = halten, dann Feld wählen ---------- */
+const w6 = () => { const a = new Uint8Array(1); do crypto.getRandomValues(a); while(a[0]>=252); return a[0]%6+1; };
+// Punkte, die der Wurf in einem Feld bringt
+function rollPoints(c, d, p) {
+ const n = [0,0,0,0,0,0,0], sum = d.reduce((a,b)=>a+b,0); d.forEach(x=>n[x]++);
+ const max = Math.max(...n), run = k => [1,2,3,4,5,6].some(s=>s+k<=7 && Array.from({length:k},(_,i)=>n[s+i]).every(Boolean));
+ if(c.type==='upper') return n[c.face]*c.face;
+ // Weiterer Kniff als Joker: zählt voll, wenn das passende Feld oben schon belegt ist
+ const joker = max===5 && score(p,'kniff')===50 && score(p,UPPER[d[0]-1].id)!==null;
+ switch(c.id) {
+  case 'threeKind': return max>=3 ? sum : 0;
+  case 'fourKind': return max>=4 ? sum : 0;
+  case 'fullHouse': return joker || (n.includes(3) && n.includes(2)) ? 25 : 0;
+  case 'smallStraight': return joker || run(4) ? 30 : 0;
+  case 'largeStraight': return joker || run(5) ? 40 : 0;
+  case 'kniff': return max===5 ? 50 : 0;
+  default: return sum;
+ }
+}
+function openDice() {
+ const pid = turnId() || (state.players.length===1 && !allDone() ? state.players[0].id : null);
+ const p = state.players.find(x=>x.id===pid);
+ if(!p) return;
+ if(state.roll && state.roll.pid!==pid) state.roll = null;
+ openModal({ title:p.name+(state.players.length>1?' ist dran':''), sub:' ', html:'<div class="dice" id="dice"></div><p class="dice-hint" id="diceHint" role="status"></p><div class="fits" id="fits"></div>',
+  cancel:'Zum Zettel', action:{label:'Würfeln', run:()=>rollDice(p)} });
+ active = {type:'dice', pid};
+ paintDice(p); $('modalAction').focus();
+}
+function rollDice(p) {
+ const w = state.roll || {pid:p.id, n:0, dice:[1,1,1,1,1], hold:[false,false,false,false,false]};
+ if(w.n>=3 || (w.n && w.hold.every(Boolean))) return;
+ const moved = w.hold.map(h=>!h);
+ w.dice = w.dice.map((d,i)=>w.hold[i] ? d : w6()); w.n++; state.roll = w;
+ save(); paintDice(p, moved);
+}
+function paintDice(p, moved) {
+ const w = state.roll, last = w && w.n===3;
+ $('modalSub').textContent = w ? 'Wurf '+w.n+' von 3' : 'Drei Würfe, dann ein Feld wählen';
+ $('dice').innerHTML = (w ? w.dice : [1,2,3,4,5]).map((d,i)=>`<button type="button" data-die="${i}" class="${moved && moved[i] ? 'rolling' : ''}" aria-pressed="${!!(w && w.hold[i] && !last)}" aria-label="Würfel ${i+1}: ${d}" ${w && !last ? '' : 'disabled'} style="${last ? 'opacity:1' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x=".6" y=".6" width="22.8" height="22.8" rx="5"/>${PIPS[d].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2"/>`).join('')}</svg></button>`).join('');
+ const extra = w && w.dice.every(d=>d===w.dice[0]) && score(p,'kniff')===50 && p.extraKniff<9;
+ $('diceHint').textContent = !w ? '' : extra ? 'Noch ein Kniff! 50 Punkte kommen im Zusatz dazu.' : last ? 'Jetzt ein Feld wählen' : w.hold.every(Boolean) ? 'Alle gehalten, wähle ein Feld' : 'Würfel antippen, um sie liegen zu lassen';
+ const a = $('modalAction'); a.textContent = w ? 'Nochmal würfeln' : 'Würfeln'; a.hidden = !!last; a.disabled = !!(w && w.hold.every(Boolean));
+ if(!w) { $('fits').innerHTML = ''; return; }
+ const open = CATS.filter(c=>score(p,c.id)===null).map(c=>({c, v:rollPoints(c,w.dice,p)}));
+ const best = Math.max(...open.map(o=>o.v));
+ $('fits').innerHTML = open.map(({c,v})=>`<button type="button" data-fit="${c.id}|${v}" class="${v===0?'nil':v===best?'best':''}" aria-label="${c.name}: ${v ? v+' Punkte eintragen' : 'streichen'}"><span>${c.short||c.name}</span><strong>${v||'–'}</strong></button>`).join('');
+}
+function takeFit(cid, v) {
+ const p = state.players.find(x=>x.id===active.pid), w = state.roll;
+ if(!p || !w) return;
+ const extra = w.dice.every(d=>d===w.dice[0]) && score(p,'kniff')===50 && p.extraKniff<9;
+ active.cid = cid; setScore(v, ()=>{ if(extra) p.extraKniff++; });
 }
 
 /* Spieler */
@@ -861,6 +943,12 @@ $('modalContent').addEventListener('click', e=>{
  if(!active) return;
  const b = e.target.closest('[data-choice]');
  if(b && active.type==='score') { setScore(Number(b.dataset.choice)); return; }
+ if(active.type==='dice') {
+  const d = e.target.closest('[data-die]'), f = e.target.closest('[data-fit]'), w = state.roll;
+  if(d && w && w.n<3) { const i = +d.dataset.die; w.hold[i] = !w.hold[i]; save(); paintDice(state.players.find(x=>x.id===active.pid)); $('dice').children[i].focus(); }
+  if(f) { const [cid,v] = f.dataset.fit.split('|'); takeFit(cid, Number(v)); }
+  return;
+ }
  const a = e.target.closest('[data-act]');
  const p = active.type==='player' && state.players.find(x=>x.id===active.pid);
  if(!a || !p) return;
@@ -900,6 +988,7 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape' && $('modalBackdro
  m.addEventListener('click', e=>{ if(swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
 })();
 
+$('diceBtn').onclick = openDice;
 $('addPlayer').onclick = openAddPlayer;
 $('newGame').onclick = openNewGame;
 $('showResult').onclick = openResult;
