@@ -2,7 +2,7 @@
 // Bei jeder Änderung an gecachten Dateien die Cache-Version erhöhen, neue Dateien in ASSETS aufnehmen.
 // Alle mvs2-Apps teilen sich den Cache-Speicher dieser Adresse: nur eigene alte Versionen (PREFIX) löschen.
 const PREFIX = 'quickniff-';
-const CACHE = 'quickniff-v5';
+const CACHE = 'quickniff-v6';
 const ASSETS = ['./', './index.html', '/shared/ios-nav.js', './manifest.json', './icon.svg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 const NET_TIMEOUT = 3000; // so lange auf das Netz warten, danach die gespeicherte Seite zeigen

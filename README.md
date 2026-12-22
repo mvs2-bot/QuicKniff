@@ -8,6 +8,8 @@ Der schnelle digitale Kniff-Block für 1–6 Spieler, direkt im Browser.
 - **Automatische Summen:** Zwischensumme, Bonus (+35 ab 63 Punkten im oberen Block), Gesamtpunkte
 - **Zusatz-Kniff:** je +50 Punkte, sobald ein Kniff eingetragen ist
 - **Spieler:** hinzufügen, umbenennen, entfernen
+- **Bestenliste:** abgeschlossene Spiele werden gemerkt (Siege, Rekord, Schnitt, letzte Spiele), einzelne Spiele löschbar
+- **Am Zug:** Punkt markiert, wer dran ist; Ergebnis lässt sich teilen, Reihenfolge der Spieler ändern
 - **Sichern:** Spielstand bleibt im Local Storage; Export und Import als JSON-Datei
 - **Hell/Dunkel-Modus:** gemeinsame Einstellung mit dem Dashboard (`overall-theme`)
 - **PWA:** installierbar (Icons für iPhone und Android) und offline nutzbar; beim ersten Besuch ein Hinweis zum Installieren (Testen mit `?install=1`)

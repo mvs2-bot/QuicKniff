@@ -133,6 +133,9 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
   font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .name.lead { color: var(--p1); }
+/* Wer ist dran: Punkt vor dem Namen */
+.name.turn::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--p1); vertical-align: 1px; }
+.many .name.turn::before { width: 5px; height: 5px; margin-right: 2px; }
 .c.corner { font-size: 12px; font-weight: 400; color: var(--mute); }
 
 /* Würfelaugen als Symbol für den oberen Block */
@@ -187,6 +190,23 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
 .btn.danger { background: var(--well); color: var(--p1); }
 .btn .ic { width: 17px; height: 17px; }
 .note { margin: 12px 0 0; font-size: 13px; color: var(--mute); }
+
+/* Verlauf und Bestenliste */
+.stats { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.stats th { font-size: 12px; font-weight: 500; color: var(--mute); text-align: right; padding: 0 0 6px 8px; }
+.stats td { padding: 9px 0 9px 8px; border-top: 1px solid var(--sep); text-align: right; color: var(--text); }
+.stats th:first-child, .stats td:first-child { text-align: left; padding-left: 0; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.games { margin: 0; padding: 0; list-style: none; }
+.games button { display: flex; width: 100%; min-height: 48px; align-items: center; gap: 12px; padding: 8px 0; border: 0; border-top: 1px solid var(--sep); background: none; text-align: left; color: var(--text); }
+.games .g { flex: 1; min-width: 0; }
+.games b { display: block; color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.games small { display: block; font-size: 12px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.games strong { color: var(--ink); }
+.sub-title { margin: 18px 0 6px; font-size: 13px; font-weight: 600; color: var(--mute); }
+.order { display: flex; gap: 8px; margin-top: 8px; }
+.order .btn { flex: 1; }
+.btn:disabled { opacity: .4; cursor: default; }
+.sharebtn { width: 100%; margin-top: 10px; }
 
 /* ===== Auswahl als Blatt von unten ===== */
 .modal-backdrop {
@@ -329,6 +349,14 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
     <button class="btn secondary" id="showResult" type="button" style="margin-top:12px" hidden>Ergebnis ansehen</button>
   </section>
 
+  <section class="card" id="histCard" hidden>
+    <h2 class="card-title">Bestenliste</h2>
+    <table class="stats" id="stats"></table>
+    <h3 class="sub-title">Letzte Partien</h3>
+    <ul class="games" id="games"></ul>
+    <button class="btn ghost" id="moreGames" type="button" hidden>Alle anzeigen</button>
+  </section>
+
   <section class="card">
     <h2 class="card-title">Partie</h2>
     <div class="toolbar">
@@ -342,7 +370,7 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
       <button class="btn ghost" id="importBtn" type="button">Wiederherstellen</button>
     </div>
     <input id="importFile" type="file" accept="application/json,.json" hidden>
-    <p class="note">Feld antippen, um Punkte einzutragen. Namen antippen, um Spieler umzubenennen oder zu entfernen. Die Bonus-Zeile zeigt, wie weit ein Spieler über oder unter dem Soll liegt (drei Würfel je Zahl, so reicht es genau für 63). Der Spielstand bleibt auf diesem Gerät gespeichert, der Bildschirm bleibt während des Spiels an.</p>
+    <p class="note">Feld antippen, um Punkte einzutragen. Der Punkt vor dem Namen zeigt, wer dran ist. Namen antippen, um Spieler umzubenennen, zu verschieben oder zu entfernen. Fertige Partien landen automatisch in der Bestenliste, „Sichern“ nimmt sie mit. Die Bonus-Zeile zeigt, wie weit ein Spieler über oder unter dem Soll liegt (drei Würfel je Zahl, so reicht es genau für 63). Der Spielstand bleibt auf diesem Gerät gespeichert, der Bildschirm bleibt während des Spiels an.</p>
   </section>
 
 </main>
@@ -436,6 +464,74 @@ function normalize(x) {
  return x;
 }
 
+/* ---------- Verlauf: fertige Partien, je Partie (Startzeit) ein Eintrag ---------- */
+const HISTORY = 'quickniff-history-v1', MAX_GAMES = 200;
+let showAll = false;
+function normalizeHistory(x) {
+ if(!Array.isArray(x)) return [];
+ const seen = new Set(), out = [];
+ for(const g of x) {
+  if(!g || typeof g.id!=='string' || isNaN(new Date(g.id)) || seen.has(g.id) || !Array.isArray(g.players) || !g.players.length) continue;
+  seen.add(g.id);
+  out.push({ id:g.id, players:g.players.slice(0,6).map((p,i)=>({
+   name: (p && p.name ? String(p.name).trim().slice(0,24) : '') || 'Spieler '+(i+1),
+   total: Math.min(2000, Math.max(0, Math.floor(Number(p && p.total) || 0))),
+   kniffs: Math.min(10, Math.max(0, Math.floor(Number(p && p.kniffs) || 0))) })) });
+ }
+ return out.sort((a,b)=>new Date(b.id)-new Date(a.id)).slice(0,MAX_GAMES);
+}
+function loadHistory() { try { return normalizeHistory(JSON.parse(localStorage.getItem(HISTORY))); } catch(e) { return []; } }
+let history = loadHistory();
+function saveHistory() { try { localStorage.setItem(HISTORY, JSON.stringify(history)); } catch(e) {} }
+// Fertige Partie übernehmen; wird danach noch ein Feld geändert, zieht der Eintrag mit, wird eins geleert, fällt er weg
+function recordGame() {
+ const id = state.createdAt, had = history.some(g=>g.id===id);
+ if(typeof id!=='string' || isNaN(new Date(id)) || (!had && !allDone())) return;
+ history = history.filter(g=>g.id!==id);
+ if(allDone()) history = normalizeHistory([{ id, players:state.players.map(p=>({ name:p.name, total:total(p), kniffs:score(p,'kniff')===50 ? 1+p.extraKniff : 0 })) }].concat(history));
+ saveHistory();
+}
+const nf = n => n.toLocaleString('de-DE');
+function winnersOf(g) { const top = Math.max(...g.players.map(p=>p.total)); return g.players.filter(p=>p.total===top); }
+function renderHistory() {
+ $('histCard').hidden = !history.length;
+ if(!history.length) return;
+ const by = new Map();
+ history.forEach(g=>{
+  const w = g.players.length>1 ? winnersOf(g) : [];
+  g.players.forEach(p=>{
+   const k = p.name.toLowerCase(), s = by.get(k) || {name:p.name, n:0, wins:0, best:0, sum:0};
+   s.n++; s.sum += p.total; s.best = Math.max(s.best, p.total); if(w.includes(p)) s.wins++;
+   by.set(k,s);
+  });
+ });
+ const rows = [...by.values()].sort((a,b)=>b.wins-a.wins || b.best-a.best);
+ $('stats').innerHTML = '<thead><tr><th scope="col">Name</th><th scope="col">Siege</th><th scope="col">Rekord</th><th scope="col">Schnitt</th></tr></thead><tbody>' +
+  rows.slice(0, showAll ? 99 : 6).map(s=>`<tr><td>${esc(s.name)}</td><td>${s.wins} von ${s.n}</td><td>${nf(s.best)}</td><td>${nf(Math.round(s.sum/s.n))}</td></tr>`).join('') + '</tbody>';
+ $('games').innerHTML = history.slice(0, showAll ? MAX_GAMES : 5).map(g=>{
+  const w = winnersOf(g);
+  const d = new Date(g.id).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'});
+  return `<li><button type="button" data-game="${esc(g.id)}"><span class="g"><b>${esc(w.map(p=>p.name).join(' und '))}</b><small>${d} · ${g.players.length===1 ? 'allein' : esc(g.players.map(p=>p.name).join(', '))}</small></span><strong>${w[0].total}</strong></button></li>`;
+ }).join('');
+ $('moreGames').hidden = showAll || (history.length<=5 && rows.length<=6);
+}
+function openGame(id) {
+ const g = history.find(x=>x.id===id); if(!g) return;
+ const P = g.players.slice().sort((a,b)=>b.total-a.total);
+ openModal({ title:new Date(g.id).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),
+  html:podium(P.map(p=>({name:p.name, total:p.total}))), cancel:'Schließen',
+  action:{label:'Löschen', cls:'danger', run:()=>{
+   const old = history; history = history.filter(x=>x.id!==id); saveHistory(); closeModal(); renderHistory();
+   toast('Partie gelöscht', {label:'Rückgängig', run:()=>{ history = old; saveHistory(); renderHistory(); }});
+  }} });
+}
+function podium(P) {
+ return '<ol class="podium">' + P.map(p=>{
+  const place = 1 + P.filter(q=>q.total>p.total).length;
+  return `<li class="${place===1?'win':''}"><span class="place">${place}.</span><span class="who">${esc(p.name)}</span><strong>${p.total}</strong></li>`;
+ }).join('') + '</ol>';
+}
+
 function load() {
  try {
   const x = normalize(JSON.parse(localStorage.getItem(STORAGE)));
@@ -451,7 +547,7 @@ function save() {
  catch(e) { toast('Speichern fehlgeschlagen'); }
 }
 
-function commit() { save(); render(); }
+function commit() { save(); recordGame(); render(); }
 
 /* ---------- Rückgängig: Stand vor der letzten Änderung merken ---------- */
 function remember() { undoSnap = JSON.stringify(state); }
@@ -481,6 +577,14 @@ const gameDate = () => {
  const d = new Date(state.createdAt);
  return isNaN(d) ? '' : d.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
 };
+
+// Wer ist dran? Reihum der Erste mit den wenigsten eingetragenen Feldern
+const filledCount = p => CATS.filter(c=>score(p,c.id)!==null).length;
+function turnId() {
+ if(state.players.length<2 || allDone()) return null;
+ const min = Math.min(...state.players.map(filledCount));
+ return state.players.find(p=>filledCount(p)===min).id;
+}
 
 // Würfelaugen als SVG (statt Unicode-Würfelzeichen)
 const PIPS = {1:[[12,12]],2:[[8,8],[16,16]],3:[[7.5,7.5],[12,12],[16.5,16.5]],4:[[8,8],[16,8],[8,16],[16,16]],
@@ -533,7 +637,7 @@ function cellBtn(p, c) {
 }
 
 function render() {
- const P = state.players, lead = leaderId(), many = P.length>3;
+ const P = state.players, lead = leaderId(), turn = turnId(), many = P.length>3;
  const names = many ? shortNames(P) : P.map(p=>p.name);
  const sheet = $('sheet');
  sheet.style.setProperty('--cols', P.length);
@@ -542,7 +646,7 @@ function render() {
  const row = (cls, html) => `<div class="tr ${cls||''}" role="row">${html}</div>`;
  const lab = (inner, title, cls) => `<div class="c lab ${cls||''}" role="rowheader" title="${esc(title)}">${inner}</div>`;
  let h = row('', `<div class="c corner" role="columnheader">Spieler</div>` + P.map((p,i)=>
-  `<div class="c" role="columnheader"><button type="button" class="name ${p.id===lead?'lead':''}" data-player="${p.id}" title="${esc(p.name)}" aria-label="${esc(p.name)}: Spieler bearbeiten">${esc(names[i])}</button></div>`).join(''));
+  `<div class="c" role="columnheader"><button type="button" class="name ${p.id===lead?'lead':''} ${p.id===turn?'turn':''}" data-player="${p.id}" title="${esc(p.name)}" aria-label="${esc(p.name)}${p.id===turn?' (ist dran)':''}: Spieler bearbeiten">${esc(names[i])}</button></div>`).join(''));
  UPPER.forEach(c=>{
   h += row('', lab(`${die(c.face)}<span>${c.name}</span>`, c.name) + P.map(p=>cellBtn(p,c)).join(''));
  });
@@ -565,6 +669,7 @@ function render() {
  $('sub').textContent = finished && gameDate() ? 'Partie vom '+gameDate() : 'Der schnelle digitale Kniff-Block';
  $('scoreboard').innerHTML = P.slice().sort((a,b)=>total(b)-total(a)).map(p=>
   `<li class="scoreline ${p.id===lead?'lead':''}"><span>${esc(p.name)}${p.id===lead?(finished?' gewinnt':' führt'):''}${done(p)&&!finished?' ist fertig':''}</span><strong>${total(p)} Punkte</strong></li>`).join('');
+ renderHistory();
 }
 
 function flash(pid, cid) {
@@ -679,7 +784,8 @@ function openPlayer(pid) {
  openModal({
   title: p.name, sub: 'Spieler bearbeiten',
   html: `<div class="toolbar"><button type="button" class="btn secondary" data-act="rename" style="flex:1">Umbenennen</button>` +
-   (state.players.length>1 ? `<button type="button" class="btn danger" data-act="remove" style="flex:1">Entfernen</button>` : '') + '</div>'
+   (state.players.length>1 ? `<button type="button" class="btn danger" data-act="remove" style="flex:1">Entfernen</button>` : '') + '</div>' +
+   (state.players.length>1 ? `<div class="order"><button type="button" class="btn secondary" data-act="left" ${state.players[0]===p?'disabled':''}>← Nach links</button><button type="button" class="btn secondary" data-act="right" ${state.players[state.players.length-1]===p?'disabled':''}>Nach rechts →</button></div>` : '')
  });
  active = {type:'player', pid};
 }
@@ -729,13 +835,18 @@ function openResult() {
  const sub = (P.length===1 ? total(P[0])+' Punkte' : winners.length>1 ? winners.map(p=>p.name).join(' und ')+' teilen sich Platz 1' : '') ;
  openModal({
   title, sub: [sub, gameDate() && 'Partie vom '+gameDate()].filter(Boolean).join(' · '),
-  html: '<ol class="podium">' + P.map(p=>{
-   const place = 1 + P.filter(q=>total(q)>total(p)).length;
-   return `<li class="${place===1?'win':''}"><span class="place">${place}.</span><span class="who">${esc(p.name)}</span><strong>${total(p)}</strong></li>`;
-  }).join('') + '</ol>',
+  html: podium(P.map(p=>({name:p.name, total:total(p)}))) + '<button type="button" class="btn secondary sharebtn" id="shareResult">Ergebnis teilen</button>',
   cancel: 'Zettel ansehen',
   action: {label:'Revanche', run:()=>startNew('Revanche! Neues Spiel gestartet')}
  });
+ $('modalAction').focus();
+ $('shareResult').onclick = async ()=>{
+  const text = 'Kniff vom '+gameDate()+'\n' + P.map(p=>(1+P.filter(q=>total(q)>total(p)).length)+'. '+p.name+': '+total(p)+' Punkte').join('\n');
+  try {
+   if(navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({text}); return; }
+   await navigator.clipboard.writeText(text); $('shareResult').textContent = 'Kopiert';
+  } catch(e) { if(e.name!=='AbortError') $('shareResult').textContent = 'Teilen nicht möglich'; }
+ };
 }
 
 /* ---------- Ereignisse ---------- */
@@ -755,6 +866,10 @@ $('modalContent').addEventListener('click', e=>{
  if(!a || !p) return;
  if(a.dataset.act==='rename') openRename(p);
  if(a.dataset.act==='remove') openRemove(p);
+ if(a.dataset.act==='left' || a.dataset.act==='right') {
+  const P = state.players, i = P.indexOf(p), j = i + (a.dataset.act==='left' ? -1 : 1);
+  if(j>=0 && j<P.length) { [P[i],P[j]] = [P[j],P[i]]; commit(); openPlayer(p.id); }
+ }
 });
 $('modalContent').addEventListener('submit', e=>{ e.preventDefault(); if(modalAction) modalAction.run(); });
 
@@ -788,9 +903,11 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape' && $('modalBackdro
 $('addPlayer').onclick = openAddPlayer;
 $('newGame').onclick = openNewGame;
 $('showResult').onclick = openResult;
+$('games').addEventListener('click', e=>{ const b = e.target.closest('[data-game]'); if(b) openGame(b.dataset.game); });
+$('moreGames').onclick = ()=>{ showAll = true; renderHistory(); };
 
 $('exportBtn').onclick = ()=>{
- const blob = new Blob([JSON.stringify(state,null,2)], {type:'application/json'});
+ const blob = new Blob([JSON.stringify({...state, history},null,2)], {type:'application/json'});
  const a = document.createElement('a');
  a.href = URL.createObjectURL(blob);
  a.download = 'QuicKniff-Spielstand-'+new Date().toISOString().slice(0,10)+'.json';
@@ -804,8 +921,9 @@ $('importFile').onchange = async e=>{
  const f = e.target.files[0];
  if(!f) return;
  try {
-  const x = normalize(JSON.parse(await f.text()));
+  const raw = JSON.parse(await f.text()), x = normalize(raw);
   if(!x) throw Error();
+  history = normalizeHistory(history.concat(raw.history || [])); saveHistory(); delete x.history; // Verlauf ergänzen, nicht ersetzen
   remember(); state = x; commit(); toast('Sicherung geladen', UNDO);
  } catch(err) {
   openModal({ title:'Datei nicht erkannt', sub:'Das ist keine QuicKniff-Sicherung. Bitte eine .json-Datei wählen, die über „Sichern“ entstanden ist.', cancel:'OK' });
