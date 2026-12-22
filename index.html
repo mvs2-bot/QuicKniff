@@ -408,20 +408,29 @@ function fresh(names=['Spieler 1','Spieler 2']) {
  return { version:1, createdAt:new Date().toISOString(), players:names.map(blankPlayer), finished:false };
 }
 
+// Erlaubte Punkte je Feld (wie die Auswahl in options()); alles andere aus einer Sicherung wird verworfen
+function validScore(c, v) {
+ return Number.isInteger(v) && (v===0 || (c.type==='upper' ? v%c.face===0 && v>0 && v<=5*c.face : c.type==='fixed' ? v===c.points : v>=5 && v<=30));
+}
+
+// Spielstand prüfen (localStorage und Sicherungsdatei): IDs landen im Markup, deshalb nur harmlose und eindeutige übernehmen
 function normalize(x) {
  if(!x || !Array.isArray(x.players) || !x.players.length || x.players.length>6) return null;
- const ids = new Set(CATS.map(c=>c.id));
+ const cats = new Map(CATS.map(c=>[c.id,c])), seen = new Set();
  x.players = x.players.map((p,i)=>{
   const scores = {};
   if(p && p.scores && 'kniffel' in p.scores && !('kniff' in p.scores)) p.scores.kniff = p.scores.kniffel; // alte Spielstände
   if(p && p.scores && typeof p.scores==='object') {
-   for(const [k,v] of Object.entries(p.scores)) if(ids.has(k) && Number.isFinite(v)) scores[k]=v;
+   for(const [k,v] of Object.entries(p.scores)) if(cats.has(k) && validScore(cats.get(k), v)) scores[k]=v;
   }
+  let id = p && p.id ? String(p.id) : '';
+  if(!/^[\w.-]{1,64}$/.test(id) || seen.has(id)) id = blankPlayer('').id;
+  seen.add(id);
   return {
-   id: p && p.id ? String(p.id) : blankPlayer('').id,
-   name: p && p.name ? String(p.name) : 'Spieler '+(i+1),
+   id,
+   name: (p && p.name ? String(p.name).trim().slice(0,24) : '') || 'Spieler '+(i+1),
    scores,
-   extraKniff: Math.max(0, Math.floor(Number(p && (p.extraKniff ?? p.extraKniffel)) || 0))
+   extraKniff: Math.min(9, Math.max(0, Math.floor(Number(p && (p.extraKniff ?? p.extraKniffel)) || 0)))
   };
  });
  return x;
