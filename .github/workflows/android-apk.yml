@@ -5,8 +5,8 @@
 # Signieren: Für Updates muss jede Version mit demselben Schlüssel signiert sein. Dafür zwei Repo-Secrets anlegen:
 #   ANDROID_KEYSTORE_BASE64  (Keystore-Datei, base64-kodiert)
 #   ANDROID_KEYSTORE_PASSWORD
-# Fehlen sie, wird ein Wegwerf-Schlüssel erzeugt: Die APK funktioniert, aber jede neue Version muss man
-# erst deinstallieren (Spielstand bleibt erhalten, er liegt in Chrome).
+# Fehlen sie, bricht der Lauf ab: eine anders signierte APK ließe sich nicht über die installierte legen.
+# Nur im Pull Request (Probe ohne Release) wird ein Wegwerf-Schlüssel erzeugt.
 name: Android-APK bauen
 
 on:
@@ -62,6 +62,9 @@ jobs:
           if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
             echo "$KS_B64" | base64 -d > android.keystore
             echo "KS_PASS=$KS_PASS" >> "$GITHUB_ENV"
+          elif [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+            echo "::error::Signier-Secrets ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD fehlen, keine Veröffentlichung."
+            exit 1
           else
             echo "::warning::Keine Signier-Secrets gesetzt, es wird ein Wegwerf-Schlüssel benutzt."
             P=$(openssl rand -hex 16); echo "::add-mask::$P"
