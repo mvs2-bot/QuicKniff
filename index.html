@@ -31,6 +31,12 @@
   try { t = localStorage.getItem('overall-theme') || localStorage.getItem('dash-theme'); } catch (e) {}
   if (t !== 'dark' && t !== 'light') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', t);
+  // Ansicht (Kompakt/Details) und Akzentfarbe: nur für QuicKniff, je Gerät. Ohne Wahl: Handy kompakt, iPad und Rechner Details.
+  var m = null, f = null;
+  try { m = localStorage.getItem('quickniff-ansicht'); f = localStorage.getItem('quickniff-farbe'); } catch (e) {}
+  if (m !== 'detail' && m !== 'kompakt') m = window.matchMedia && matchMedia('(min-width: 768px) and (min-height: 500.02px)').matches ? 'detail' : 'kompakt';
+  document.documentElement.setAttribute('data-ansicht', m);
+  if (/^[a-z]{3,10}$/.test(f || '')) document.documentElement.setAttribute('data-farbe', f);
 })();
 </script>
 
@@ -53,6 +59,26 @@
   --ink: #f5f5f7; --text: #d1d1d6; --mute: #98989f; --p1: #e5695d; --p1-soft: #3a1512; --on-p1: #1a0604;
   --shadow: none; --shadow-pop: 0 10px 40px rgba(0, 0, 0, .6);
 }
+
+/* Akzentfarben zur Auswahl (Standard Ziegelrot). Gilt an <html> und an den Farbfeldern der Auswahl selbst. */
+[data-farbe="rot"] { --p1: #a63a32; --p1-soft: #f7e4e1; --on-p1: #fff; }
+[data-theme="dark"][data-farbe="rot"], [data-theme="dark"] [data-farbe="rot"] { --p1: #e5695d; --p1-soft: #3a1512; --on-p1: #140a08; }
+[data-farbe="orange"] { --p1: #a84d0c; --p1-soft: #fbe8d9; --on-p1: #fff; }
+[data-theme="dark"][data-farbe="orange"], [data-theme="dark"] [data-farbe="orange"] { --p1: #f0944d; --p1-soft: #3a1f0a; --on-p1: #140a08; }
+[data-farbe="gold"] { --p1: #7d5a00; --p1-soft: #f6ecd0; --on-p1: #fff; }
+[data-theme="dark"][data-farbe="gold"], [data-theme="dark"] [data-farbe="gold"] { --p1: #e3b341; --p1-soft: #332708; --on-p1: #140a08; }
+[data-farbe="gruen"] { --p1: #2f7045; --p1-soft: #e0f0e5; --on-p1: #fff; }
+[data-theme="dark"][data-farbe="gruen"], [data-theme="dark"] [data-farbe="gruen"] { --p1: #6cc488; --p1-soft: #12301c; --on-p1: #140a08; }
+[data-farbe="petrol"] { --p1: #0b6e79; --p1-soft: #dcf0f2; --on-p1: #fff; }
+[data-theme="dark"][data-farbe="petrol"], [data-theme="dark"] [data-farbe="petrol"] { --p1: #5cc8d4; --p1-soft: #0c2e33; --on-p1: #140a08; }
+[data-farbe="blau"] { --p1: #1f5fae; --p1-soft: #e1ecfa; --on-p1: #fff; }
+[data-theme="dark"][data-farbe="blau"], [data-theme="dark"] [data-farbe="blau"] { --p1: #6cabf0; --p1-soft: #10294a; --on-p1: #140a08; }
+[data-farbe="violett"] { --p1: #6b46a8; --p1-soft: #ece5f8; --on-p1: #fff; }
+[data-theme="dark"][data-farbe="violett"], [data-theme="dark"] [data-farbe="violett"] { --p1: #b095ec; --p1-soft: #281b45; --on-p1: #140a08; }
+[data-farbe="pink"] { --p1: #a8326f; --p1-soft: #f9e3ee; --on-p1: #fff; }
+[data-theme="dark"][data-farbe="pink"], [data-theme="dark"] [data-farbe="pink"] { --p1: #ee7fb3; --p1-soft: #3b1429; --on-p1: #140a08; }
+[data-farbe="graphit"] { --p1: #48484d; --p1-soft: #e8e8ec; --on-p1: #fff; }
+[data-theme="dark"][data-farbe="graphit"], [data-theme="dark"] [data-farbe="graphit"] { --p1: #c7c7cc; --p1-soft: #38383b; --on-p1: #140a08; }
 
 * { box-sizing: border-box; }
 html { background: var(--bg); -webkit-text-size-adjust: 100%; }
@@ -188,7 +214,7 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
 .now b { display: block; font-size: 19px; line-height: 1.25; letter-spacing: -.015em; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .now small { display: block; font-size: 13px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; }
 .now .btns { display: flex; gap: 8px; }
-.tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.tiles { display: grid; grid-template-columns: repeat(var(--tc, 2), minmax(0, 1fr)); gap: 8px; }
 .tile {
   display: flex; flex-direction: column; min-width: 0; padding: 10px 12px; border: 0; border-radius: var(--radius-s); text-align: left;
   background: var(--card); box-shadow: var(--shadow); color: var(--text); font-size: 13px; line-height: 1.4; font-variant-numeric: tabular-nums;
@@ -201,6 +227,14 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
 .tile.on { background: var(--p1-soft); box-shadow: inset 0 0 0 2px var(--p1); }
 .tile.on .n { color: var(--p1); }
 .tile.on .l span, .tile.on .t small { color: var(--text); }
+
+/* Knöpfe rechts oben und Farbauswahl */
+.icons { display: flex; gap: 8px; flex: none; }
+.dot { width: 18px; height: 18px; border-radius: 50%; background: var(--p1); }
+.colors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.colors button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; border: 0; border-radius: 14px; background: var(--well); font-size: 13px; font-weight: 500; color: var(--ink); }
+.colors .dot { width: 32px; height: 32px; }
+.colors [aria-pressed="true"] { background: var(--p1-soft); box-shadow: inset 0 0 0 2px var(--p1); font-weight: 600; }
 
 /* Reihenfolge festlegen */
 .seats { margin: 0 0 12px; padding: 0; list-style: none; }
@@ -324,7 +358,7 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
   border: 0; background: none; color: var(--p1-soft); font-weight: 600; font-size: 13px;
   min-height: 36px; padding: 0 12px; border-radius: 999px;
 }
-[data-theme="dark"] .toast button { color: #a63a32; }
+[data-theme="dark"] .toast button { color: color-mix(in srgb, var(--p1) 55%, #000); }
 
 /* Hinweis „Als App installieren“: nur beim ersten Besuch, schwebt über der Kopfzeile, verdrängt nichts */
 .install {
@@ -373,38 +407,54 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
   .sheet-card { height: auto; min-height: 0; }
   .sheet { grid-template-rows: 40px repeat(15, 36px) 44px; }
 }
-/* Handy quer: oberer und unterer Block nebeneinander, der ganze Zettel passt auf einen Bildschirm */
+/* ===== Größe (nach Bildschirm) und Ansicht (Kompakt/Details, <html data-ansicht>) =====
+   Kompakt: nur der Zettel, passt überall auf einen Bildschirm.
+   Details: Info-Leiste und Zwischensummen; passt ab iPad auf einen Bildschirm, am Handy wird gescrollt. */
+/* Details auf jedem Gerät */
+[data-ansicht="detail"] .info { display: grid; gap: 8px; }
+[data-ansicht="detail"] #diceBtn, [data-ansicht="detail"] #board { display: none; }
+[data-ansicht="detail"] .sheet .tr.x.sum { display: contents; }
+[data-ansicht="detail"] .blk:last-child .tr:nth-last-child(3) .c { border-bottom: 1px solid var(--sep); }
+[data-ansicht="detail"] .sheet-card { height: auto; min-height: 0; max-height: none; }
+[data-ansicht="detail"] .sheet { height: auto; grid-template-rows: 44px repeat(6, 42px) 34px 42px 34px repeat(8, 42px) 34px 50px; }
+#modeBtn[aria-pressed="true"] { background: var(--p1); color: var(--on-p1); }
+
+/* Quer: oberer und unterer Block nebeneinander */
+@media (orientation: landscape) and (min-width: 560px) {
+  .sheet, .sheet.many, [data-ansicht="detail"] .sheet { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; }
+  .blk { display: grid; min-height: 0; grid-template: repeat(10, minmax(0, 1fr)) / minmax(96px, var(--labw)) repeat(var(--cols), minmax(0, 1fr)); }
+  .sheet .tr.x.hd, .sheet .tr.x.sum:not(.low) { display: contents; }
+  .blk:first-child .tr:last-child .c { border-bottom: 0; }
+  [data-ansicht="detail"] .blk { grid-template-rows: repeat(11, minmax(36px, 1fr)); }
+  [data-ansicht="detail"] .sheet .tr.x.cnt { display: contents; }
+  .tiles { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  [data-ansicht="detail"] .info { grid-template-columns: 236px minmax(0, 1fr); }
+  .now { flex-direction: column; align-items: stretch; justify-content: space-between; }
+  .now .txt { flex: none; }
+  .now .btn { flex: 1; padding: 0 10px; }
+}
+/* Handy quer */
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
   :root { --hdr: 48px; --gap: 6px; }
   .wrap { max-width: 1100px; }
   .logo { width: 30px; height: 30px; }
   .sub { display: none; }
   .sheet-card { height: calc(100dvh - var(--hdr) - env(safe-area-inset-bottom, 0px) - 2 * var(--gap)); min-height: 312px; max-height: none; padding: 4px 6px; }
-  .blk { grid-template-rows: repeat(10, minmax(0, 1fr)); }
-  .sheet .tr.x.sum:not(.low) { display: contents; }
 }
-@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px), (orientation: landscape) and (min-width: 768px) and (min-height: 500.02px) {
-  .sheet { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; }
-  .blk { display: grid; min-height: 0; grid-template-columns: minmax(96px, var(--labw)) repeat(var(--cols), minmax(0, 1fr)); }
-  .sheet .tr.x.hd { display: contents; }
-  .blk:first-child .tr:last-child .c { border-bottom: 0; }
-}
-/* iPad und Rechner: Info-Leiste (wer ist dran, Stand je Spieler), Zwischensummen, Spalte des Spielers getönt */
+/* iPad und Rechner: alles auf einem Bildschirm, größere Schrift */
 @media (min-width: 768px) and (min-height: 500.02px) {
   .wrap { max-width: 1000px; }
   .screen {
-    display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--gap); min-height: 860px; max-height: 1240px;
+    display: grid; grid-template-rows: minmax(0, 1fr); gap: var(--gap); min-height: 720px; max-height: 1240px;
     height: calc(100dvh - var(--hdr) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2 * var(--gap));
   }
-  .info { display: grid; gap: 8px; }
+  [data-ansicht="detail"] .screen { grid-template-rows: auto minmax(0, 1fr); min-height: 860px; }
   .sheet-card { height: auto; min-height: 0; max-height: none; padding: 8px; }
-  .sheet { grid-template-rows: minmax(0, 1.1fr) repeat(6, minmax(0, 1fr)) minmax(0, .8fr) minmax(0, 1fr) minmax(0, .8fr) repeat(8, minmax(0, 1fr)) minmax(0, .8fr) minmax(0, 1.2fr); }
-  .sheet .tr.x.sum { display: contents; }
-  .blk:last-child .tr:nth-last-child(3) .c { border-bottom: 1px solid var(--sep); }
+  [data-ansicht="detail"] .sheet { height: 100%; }
+  .tiles { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .c, .cell { font-size: 18px; }
   .c.lab, .sheet.many .c.lab { gap: 10px; padding-left: 10px; font-size: 16px; }
   .sheet.many .c.lab { gap: 7px; padding-left: 7px; font-size: 15px; }
-  .sheet.many, .sheet.many .blk { grid-template-columns: minmax(118px, var(--labw)) repeat(var(--cols), minmax(0, 1fr)); }
   .die, .sheet.many .die { width: 21px; height: 21px; }
   .calc { font-size: 16px; }
   .name { font-size: 16px; }
@@ -413,35 +463,51 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
   .tr.total .c { font-size: 21px; }
   .tr.total .c.lab { font-size: 16px; }
   .cell { border-radius: 10px; }
-  #diceBtn, #board { display: none; }
   .below { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
-  .below > .card:nth-last-child(1):nth-child(1), #histCard[hidden] + .card { grid-column: 1 / -1; }
+  #histCard[hidden] + .card { grid-column: 1 / -1; }
   /* Rückfragen mittig statt als Blatt von unten */
   .modal-backdrop { align-items: center; }
   .modal { width: min(100%, 480px); }
   .grabber { display: none; }
 }
+@media (orientation: portrait) and (min-width: 768px) and (min-height: 500.02px) {
+  .sheet.many { grid-template-columns: minmax(118px, var(--labw)) repeat(var(--cols), minmax(0, 1fr)); }
+  [data-ansicht="detail"] .sheet { grid-template-rows: minmax(0, 1.1fr) repeat(6, minmax(0, 1fr)) minmax(0, .8fr) minmax(0, 1fr) minmax(0, .8fr) repeat(8, minmax(0, 1fr)) minmax(0, .8fr) minmax(0, 1.2fr); }
+}
 @media (orientation: landscape) and (min-width: 768px) and (min-height: 500.02px) {
   .wrap { max-width: 1320px; }
-  .screen { min-height: 600px; max-height: 960px; }
-  .info { grid-template-columns: 236px minmax(0, 1fr); }
-  .now { flex-direction: column; align-items: stretch; justify-content: space-between; }
-  .now .txt { flex: none; }
-  .now .btn { flex: 1; padding: 0 10px; }
-  .sheet, .sheet.many { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); }
-  .blk { grid-template-rows: repeat(11, minmax(0, 1fr)); }
-  .sheet .tr.x.cnt { display: contents; }
+  .screen { min-height: 440px; max-height: 960px; }
+  [data-ansicht="detail"] .screen { min-height: 600px; }
+  .sheet.many .blk { grid-template-columns: minmax(118px, var(--labw)) repeat(var(--cols), minmax(0, 1fr)); }
+  [data-ansicht="detail"] .blk { grid-template-rows: repeat(11, minmax(0, 1fr)); }
 }
 @media (min-width: 1600px) and (min-height: 1000px) { .wrap { max-width: 1500px; } }
-/* Getönte Spalte überall außer am Handy hoch */
+/* Spalte am Zug getönt: überall außer kompakt am Handy hoch (dort Punkt vor dem Namen) */
+[data-ansicht="detail"] { --me: color-mix(in srgb, var(--p1) 9%, transparent); --me-dot: color-mix(in srgb, var(--p1) 45%, var(--card)); }
 @media (min-width: 768px), (orientation: landscape) and (min-width: 560px) {
-  .tr:not(.total) .c.me { background: color-mix(in srgb, var(--p1) 9%, var(--card)); }
-  .c.me .cell.empty::after, .c.me .calc.none::after { background: color-mix(in srgb, var(--p1) 45%, var(--card)); }
+  :root { --me: color-mix(in srgb, var(--p1) 9%, transparent); --me-dot: color-mix(in srgb, var(--p1) 45%, var(--card)); }
   .name.turn { background: var(--p1); color: var(--on-p1); height: calc(100% - 6px); }
   .name.turn::before { display: none; }
 }
+[data-ansicht="detail"] .name.turn { background: var(--p1); color: var(--on-p1); height: calc(100% - 6px); }
+[data-ansicht="detail"] .name.turn::before { display: none; }
+.c.me { background-image: linear-gradient(var(--me, transparent), var(--me, transparent)); }
+.tr.total .c.me { background-image: none; }
+.c.me .cell.empty::after, .c.me .calc.none::after { background: var(--me-dot, var(--line)); }
+/* Handy hoch: Kopfzeile mit vier Knöpfen */
+@media (max-width: 559.98px) {
+  .bar { gap: 8px; }
+  .icons { gap: 4px; }
+  .sub:not(.date) { display: none; }
+  .now { flex-direction: column; align-items: stretch; }
+  .now .btn { flex: 1; }
+  .tile { padding: 10px 9px; font-size: 12px; }
+  .sheet.many .tr.sum .c.lab { font-size: 12px; line-height: 1.15; white-space: normal; }
+}
+@media (max-width: 379.98px) { .logo { display: none; } .tiles:has(> :nth-child(3)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 /* Zwischensummen */
-.tr.sum .c { font-size: 15px; font-weight: 600; color: var(--text); background: var(--well); }
+.tr.sum .c { font-size: 15px; font-weight: 600; color: var(--text); background-color: var(--well); }
 .tr.sum .c.lab { font-weight: 500; }
 .tr.cnt .c { font-size: 14px; color: var(--mute); }
 @media (max-height: 500px) { .tr.sum .c { font-size: 13px; } }
@@ -459,12 +525,18 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
       <h1>QuicKniff</h1>
       <div class="sub" id="sub">Der schnelle digitale Kniff-Block</div>
     </div>
-    <button class="icon-btn" id="diceBtn" type="button" aria-label="Würfeln" title="Würfeln">
-      <svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01" stroke-width="2.6"/></svg>
-    </button>
-    <button class="icon-btn" id="themeBtn" type="button" aria-label="Dunkle Darstellung" title="Hell / Dunkel">
-      <svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
-    </button>
+    <div class="icons">
+      <button class="icon-btn" id="diceBtn" type="button" aria-label="Würfeln" title="Würfeln">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01" stroke-width="2.6"/></svg>
+      </button>
+      <button class="icon-btn" id="modeBtn" type="button" aria-pressed="false" aria-label="Detail-Ansicht" title="Kompakt / Details">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="2"/><path d="M4 14.5h16M4 19h10"/></svg>
+      </button>
+      <button class="icon-btn" id="colorBtn" type="button" aria-label="Akzentfarbe" title="Akzentfarbe"><span class="dot"></span></button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Dunkle Darstellung" title="Hell / Dunkel">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -516,7 +588,7 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
       <button class="btn ghost" id="importBtn" type="button">Wiederherstellen</button>
     </div>
     <input id="importFile" type="file" accept="application/json,.json" hidden>
-    <p class="note">Feld antippen, um Punkte einzutragen. Ohne echte Würfel hilft der Würfel oben: bis zu dreimal würfeln, Würfel antippen zum Liegenlassen, dann das Feld wählen. Der markierte Name zeigt, wer dran ist. Namen antippen, um Spieler umzubenennen, zu verschieben oder zu entfernen. Unter „Reihenfolge“ legst du fest, wer startet und wer danach kommt. Fertige Partien landen automatisch in der Bestenliste, „Sichern“ nimmt sie mit. Die Bonus-Zeile zeigt, wie weit ein Spieler über oder unter dem Soll liegt (drei Würfel je Zahl, so reicht es genau für 63). Der Spielstand bleibt auf diesem Gerät gespeichert, der Bildschirm bleibt während des Spiels an.</p>
+    <p class="note">Feld antippen, um Punkte einzutragen. Ohne echte Würfel hilft der Würfel oben: bis zu dreimal würfeln, Würfel antippen zum Liegenlassen, dann das Feld wählen. Der markierte Name zeigt, wer dran ist. Namen antippen, um Spieler umzubenennen, zu verschieben oder zu entfernen. Unter „Reihenfolge“ legst du fest, wer startet und wer danach kommt. Fertige Partien landen automatisch in der Bestenliste, „Sichern“ nimmt sie mit. Die Bonus-Zeile zeigt, wie weit ein Spieler über oder unter dem Soll liegt (drei Würfel je Zahl, so reicht es genau für 63). Rechts oben wechselst du zwischen Kompakt und Details und wählst die Akzentfarbe. Der Spielstand bleibt auf diesem Gerät gespeichert, der Bildschirm bleibt während des Spiels an.</p>
   </section>
   </div>
 
@@ -833,7 +905,8 @@ function render() {
  $('boardTitle').textContent = finished ? 'Partie beendet' : 'Spielstand';
  $('showResult').hidden = !finished;
  // Fertiger Zettel: Datum in der Kopfzeile, damit ein Screenshot als Erinnerung taugt
- $('sub').textContent = finished && gameDate() ? 'Partie vom '+gameDate() : 'Der schnelle digitale Kniff-Block';
+ $('sub').classList.toggle('date', finished && !!gameDate());
+ $('sub').textContent = finished && gameDate() ? 'Partie vom '+new Date(state.createdAt).toLocaleDateString('de-DE') : 'Der schnelle digitale Kniff-Block';
  $('scoreboard').innerHTML = P.slice().sort((a,b)=>total(b)-total(a)).map(p=>
   `<li class="scoreline ${p.id===lead?'lead':''}"><span>${esc(p.name)}${p.id===lead?(finished?' gewinnt':' führt'):''}${done(p)&&!finished?' ist fertig':''}</span><strong>${total(p)} Punkte</strong></li>`).join('');
  $('diceBtn').hidden = finished;
@@ -850,6 +923,7 @@ function renderInfo(turn) {
  $('nowSub').textContent = finished ? 'Partie beendet' : `Runde ${min+1} von ${CATS.length}` + (next ? ', danach '+next.name : '');
  $('nowMain').textContent = finished ? 'Ergebnis' : 'Würfeln';
  $('nowOrder').hidden = $('orderBtn').hidden = P.length<2;
+ $('tiles').style.setProperty('--tc', P.length===4 ? 2 : Math.min(3, P.length)); // Handy hoch: Karten je Reihe
  $('tiles').innerHTML = P.map(p=>{
   const u = upper(p), t = total(p), bonus = u>=63 ? '+35' : UPPER.every(c=>score(p,c.id)!==null) ? 'keiner' : 'noch '+(63-u);
   const gap = P.length<2 || !top ? '' : t===top ? (win.length>1 ? 'gleichauf' : finished ? 'Sieger' : 'führt') : '−'+(top-t);
@@ -1147,6 +1221,12 @@ $('modalContent').addEventListener('click', e=>{
   if(f) { const [cid,v] = f.dataset.fit.split('|'); takeFit(cid, Number(v)); }
   return;
  }
+ if(active.type==='color') {
+  const b = e.target.closest('[data-color]'); if(!b) return;
+  keep(COLOR, b.dataset.color); ROOT.setAttribute('data-farbe', b.dataset.color);
+  b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b));
+  return;
+ }
  if(active.type==='order') { const s = e.target.closest('[data-seat]'); if(s) moveSeat(s.dataset.seat); return; }
  const a = e.target.closest('[data-act]');
  const p = active.type==='player' && state.players.find(x=>x.id===active.pid);
@@ -1222,6 +1302,31 @@ $('importFile').onchange = async e=>{
  e.target.value = '';
 };
 
+/* ---------- Ansicht (Kompakt/Details) und Akzentfarbe, je Gerät ---------- */
+const VIEW = 'quickniff-ansicht', COLOR = 'quickniff-farbe', ROOT = document.documentElement;
+const COLORS = [['rot','Ziegelrot'],['orange','Orange'],['gold','Gold'],['gruen','Grün'],['petrol','Petrol'],['blau','Blau'],['violett','Violett'],['pink','Pink'],['graphit','Graphit']];
+const pref = k => { try { return localStorage.getItem(k); } catch(e) { return null; } };
+const keep = (k,v) => { try { localStorage.setItem(k,v); } catch(e) {} };
+const big = matchMedia('(min-width: 768px) and (min-height: 500.02px)');
+function applyView() {
+ const v = pref(VIEW), detail = v==='detail' || (v!=='kompakt' && big.matches);
+ ROOT.setAttribute('data-ansicht', detail ? 'detail' : 'kompakt');
+ $('modeBtn').setAttribute('aria-pressed', detail);
+}
+const color = () => { const c = pref(COLOR); return COLORS.some(([id])=>id===c) ? c : 'rot'; };
+const applyColor = () => ROOT.setAttribute('data-farbe', color());
+$('modeBtn').onclick = ()=>{
+ const v = ROOT.getAttribute('data-ansicht')==='detail' ? 'kompakt' : 'detail';
+ keep(VIEW, v); ROOT.setAttribute('data-ansicht', v); $('modeBtn').setAttribute('aria-pressed', v==='detail');
+ window.scrollTo({top:0}); toast(v==='detail' ? 'Detail-Ansicht' : 'Kompakte Ansicht');
+};
+$('colorBtn').onclick = ()=>{
+ openModal({ title:'Akzentfarbe', html:'<div class="colors">' + COLORS.map(([id,name])=>`<button type="button" data-color="${id}" aria-pressed="${id===color()}"><span class="dot" data-farbe="${id}"></span>${name}</button>`).join('') + '</div>', cancel:'Fertig' });
+ active = {type:'color'};
+};
+big.addEventListener('change', applyView); // ohne eigene Wahl richtet sich die Ansicht nach der Fenstergröße
+applyView(); applyColor();
+
 /* ---------- Hell/Dunkel ---------- */
 const MOON = '<svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
 const SUN = '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>';
@@ -1243,6 +1348,8 @@ if(window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListene
 
 window.addEventListener('storage', e=>{
  if(e.key==='overall-theme' && e.newValue) applyTheme(e.newValue, false);
+ if(e.key===VIEW) applyView();
+ if(e.key===COLOR) applyColor();
  if(e.key===STORAGE) { state = load(); render(); }
 });
 

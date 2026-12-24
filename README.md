@@ -12,7 +12,9 @@ Der schnelle digitale Kniff-Block für 1–6 Spieler, direkt im Browser.
 - **Bestenliste:** abgeschlossene Spiele werden gemerkt (Siege, Rekord, Schnitt, letzte Spiele), einzelne Spiele löschbar
 - **Am Zug:** Punkt markiert, wer dran ist; Ergebnis lässt sich teilen, Reihenfolge der Spieler ändern
 - **Reihenfolge:** festlegen, wer startet und wer danach kommt, auch auslosen oder mischen; beim neuen Spiel wird direkt danach gefragt
-- **iPad und Rechner:** eigene Ansicht mit Info-Leiste (wer ist dran, Runde, Stand, Felder, Abstand zum Bonus je Spieler), Zwischensummen und getönter Spalte des Spielers, der dran ist; quer stehen oberer und unterer Block nebeneinander
+- **Kompakt und Details:** Knopf rechts oben, auf jedem Gerät; ohne eigene Wahl Handy kompakt, iPad und Rechner Details. Kompakt passt immer auf einen Bildschirm, Details am Handy zum Scrollen
+- **Akzentfarbe:** neun Farben, Knopf rechts oben, gilt je Gerät
+- **Details:** Info-Leiste (wer ist dran, Runde, Stand, Felder, Abstand zum Bonus je Spieler), Zwischensummen und getönter Spalte des Spielers, der dran ist; quer stehen oberer und unterer Block nebeneinander
 - **Handy quer:** beide Blöcke nebeneinander, der ganze Zettel passt auf einen Bildschirm
 - **Sichern:** Spielstand bleibt im Local Storage; Export und Import als JSON-Datei
 - **Hell/Dunkel-Modus:** gemeinsame Einstellung mit dem Dashboard (`overall-theme`)
