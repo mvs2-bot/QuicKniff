@@ -11,6 +11,9 @@ Der schnelle digitale Kniff-Block für 1–6 Spieler, direkt im Browser.
 - **Würfel in der App:** bis zu drei Würfe mit kryptografischem Zufall, Würfel liegen lassen, die App zeigt die Punkte je freiem Feld; weiterer Kniff bringt +50 und zählt als Joker
 - **Bestenliste:** abgeschlossene Spiele werden gemerkt (Siege, Rekord, Schnitt, letzte Spiele), einzelne Spiele löschbar
 - **Am Zug:** Punkt markiert, wer dran ist; Ergebnis lässt sich teilen, Reihenfolge der Spieler ändern
+- **Reihenfolge:** festlegen, wer startet und wer danach kommt, auch auslosen oder mischen; beim neuen Spiel wird direkt danach gefragt
+- **iPad und Rechner:** eigene Ansicht mit Info-Leiste (wer ist dran, Runde, Stand, Felder, Abstand zum Bonus je Spieler), Zwischensummen und getönter Spalte des Spielers, der dran ist; quer stehen oberer und unterer Block nebeneinander
+- **Handy quer:** beide Blöcke nebeneinander, der ganze Zettel passt auf einen Bildschirm
 - **Sichern:** Spielstand bleibt im Local Storage; Export und Import als JSON-Datei
 - **Hell/Dunkel-Modus:** gemeinsame Einstellung mit dem Dashboard (`overall-theme`)
 - **PWA:** installierbar (Icons für iPhone und Android) und offline nutzbar; beim ersten Besuch ein Hinweis zum Installieren (Testen mit `?install=1`)

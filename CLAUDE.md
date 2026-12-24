@@ -23,6 +23,8 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 
 ## Hinweise
 - Würfel in der App (`openDice`, `rollPoints`): laufender Wurf in `state.roll` (Teil des Spielstands, von `normalize()` geprüft), Zufall nur über `w6()` (`crypto`).
+- Startspieler: `state.start` (Spieler-ID oder null = erste Spalte), Zugfolge nur über `playOrder()`/`turnId()`. Dialog „Reihenfolge“ arbeitet auf einem Entwurf (`newDraft`, `moveSeat`). Spielstand-Schlüssel und Format abwärtskompatibel halten, Einträge dürfen bei Updates nie verloren gehen.
+- Der Zettel besteht aus zwei Blöcken `.blk` (Handy hoch: `display: contents`); Zeilen `.tr.x` (zweiter Kopf, Zwischensummen, Zähler) sind nur in größeren Ansichten sichtbar.
 - Bestenliste in `localStorage['quickniff-history-v1']` (max. 200 Spiele, immer durch `normalizeHistory()` lesen), Eintrag über `recordGame()`; auch in Export/Import enthalten.
 - Der Block soll ohne Scrollen in eine Bildschirmhöhe passen (Regeln `max-height: 700px` und Querformat); Zellen deshalb 38 px hoch, die ganze Zeilenbreite ist Trefferfläche.
 
@@ -31,7 +33,7 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 - Neue Farben nur als CSS-Variable (hell **und** dunkel), nicht hart im Markup. `prefers-reduced-motion` beachten.
 
 ## Anzeigearten (Handy · Tablet · Desktop)
-- Umsetzung hier: bewusst eine Spalte (720 px, ab 1600 px und hohem Fenster 800 px/16 px); Hover nur mit Maus, Touch-Block vor `max-width: 380px`.
+- Umsetzung hier: Handy hoch eine Spalte. Handy quer (Höhe ≤ 500 px) beide Blöcke nebeneinander. Ab 768 px Info-Leiste `.info` + Block in einer Bildschirmhöhe (`.screen`), hoch ein Block (max. 1000 px), quer zwei Blöcke nebeneinander (max. 1320 px, ab 1600 px 1500 px); Hover nur mit Maus, Touch-Block vor `max-width: 380px`.
 - Verbindlich für jede Änderung: `mvs2-bot.github.io/docs/ANZEIGEARTEN.md`. Handy < 768 px · Tablet = iPad Pro hoch und quer (Touch) · Desktop = MacBook (wenig Höhe) und QHD-Monitor (viel Breite, Inhalt begrenzen).
 - Layout nach Breite (`768` / `1024` / `1600 px`), Bedienung nach Eingabe: `(pointer: coarse)` → Tippflächen ≥ 44 px, nichts nur per Hover; Hover-Effekte nur bei `(hover: hover) and (pointer: fine)`.
 - Vor dem Push alle drei prüfen (Playwright): 390×844 · 834×1194 und 1194×834 mit Touch (iPad Pro 11″) · 1470×830 und 2560×1440.

@@ -91,6 +91,7 @@ h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; color
   display: inline-grid; place-items: center; padding: 0; color: var(--ink); flex: none;
 }
 
+.below { display: contents; }
 main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env(safe-area-inset-bottom, 0px)); }
 .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; min-width: 0; }
 
@@ -119,7 +120,11 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
 .c.lab { justify-content: flex-start; gap: 8px; padding-left: 8px; font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; }
 .c.lab span { overflow: hidden; text-overflow: ellipsis; }
 .tr.split .c { border-bottom: 2px solid var(--line); }
-.tr:nth-last-child(2) .c { border-bottom: 0; }
+.blk:last-child .tr:nth-last-child(2) .c, .blk:last-child .tr:nth-last-child(3) .c { border-bottom: 0; }
+/* Oberer und unterer Block: am Handy hoch ein durchgehendes Raster; quer stehen sie nebeneinander.
+   .x = Zeilen, die nur größere Ansichten zeigen (zweiter Kopf, Zwischensummen, Zähler) */
+.blk { display: contents; }
+.sheet .tr.x { display: none; }
 /* Senkrechte Linien zwischen Zeilennamen und Spielerspalten, heller als die Zeilenlinien; Gesamt-Zeile ohne */
 .tr:not(.total) .c:not(:last-child) { border-right: 1px solid var(--vsep); }
 
@@ -136,6 +141,8 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
 /* Wer ist dran: Punkt vor dem Namen */
 .name.turn::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--p1); vertical-align: 1px; }
 .many .name.turn::before { width: 5px; height: 5px; margin-right: 2px; }
+/* Wer ist dran: ganze Spalte getönt (nicht am Handy hoch) */
+.name .full { display: none; }
 .c.corner { font-size: 12px; font-weight: 400; color: var(--mute); }
 
 /* Würfelaugen als Symbol für den oberen Block */
@@ -172,6 +179,38 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
 .tr.total .c { background: var(--p1); color: var(--on-p1); font-weight: 700; font-size: 17px; border: 0; }
 .tr.total .c.lab { color: var(--on-p1); font-size: 14px; border-radius: 12px 0 0 12px; }
 .tr.total .c:last-child { border-radius: 0 12px 12px 0; }
+
+/* ===== Info-Leiste über dem Block (iPad und Rechner) ===== */
+.screen { display: contents; }
+.info { display: none; }
+.now { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.now .txt { flex: 1; min-width: 0; }
+.now b { display: block; font-size: 19px; line-height: 1.25; letter-spacing: -.015em; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.now small { display: block; font-size: 13px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; }
+.now .btns { display: flex; gap: 8px; }
+.tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.tile {
+  display: flex; flex-direction: column; min-width: 0; padding: 10px 12px; border: 0; border-radius: var(--radius-s); text-align: left;
+  background: var(--card); box-shadow: var(--shadow); color: var(--text); font-size: 13px; line-height: 1.4; font-variant-numeric: tabular-nums;
+}
+.tile .n { font-size: 14px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile .t { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 4px; font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; color: var(--ink); }
+.tile .t small { font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--mute); }
+.tile .l { display: flex; justify-content: space-between; gap: 6px; white-space: nowrap; }
+.tile .l span { color: var(--mute); }
+.tile.on { background: var(--p1-soft); box-shadow: inset 0 0 0 2px var(--p1); }
+.tile.on .n { color: var(--p1); }
+.tile.on .l span, .tile.on .t small { color: var(--text); }
+
+/* Reihenfolge festlegen */
+.seats { margin: 0 0 12px; padding: 0; list-style: none; }
+.seats li { display: flex; align-items: center; gap: 6px; min-height: 52px; border-top: 1px solid var(--sep); }
+.seats li:first-child { border-top: 0; }
+.seats .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; color: var(--ink); }
+.seats button { min-width: 44px; min-height: 44px; border: 0; border-radius: 12px; background: var(--well); color: var(--ink); display: inline-grid; place-items: center; padding: 0; }
+.seats .st { padding: 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); }
+.seats .st[aria-pressed="true"] { background: var(--p1); color: var(--on-p1); }
+.seats button:disabled { opacity: .35; cursor: default; }
 
 /* ===== Unter dem Spielzettel ===== */
 .card-title { margin: 0 0 10px; font-size: 15px; font-weight: 600; color: var(--ink); }
@@ -316,7 +355,7 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
 }
 /* Anzeigearten (mvs2-bot.github.io/docs/ANZEIGEARTEN.md): Block passt in eine Bildschirmhöhe; Touch ≥ 44 px, QHD etwas größer */
 @media (pointer: coarse) { .icon-btn { width: 44px; height: 44px; } }
-@media (min-width: 1600px) and (min-height: 1000px) { body { font-size: 16px; } .wrap { max-width: 800px; } }
+@media (min-width: 1600px) and (min-height: 1000px) { body { font-size: 16px; } }
 @media (max-width: 380px) {
   .sheet { grid-template-columns: minmax(78px, var(--labw)) repeat(var(--cols), minmax(0, 1fr)); }
   .c.lab { padding-left: 6px; gap: 6px; font-size: 13px; }
@@ -334,6 +373,78 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
   .sheet-card { height: auto; min-height: 0; }
   .sheet { grid-template-rows: 40px repeat(15, 36px) 44px; }
 }
+/* Handy quer: oberer und unterer Block nebeneinander, der ganze Zettel passt auf einen Bildschirm */
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px) {
+  :root { --hdr: 48px; --gap: 6px; }
+  .wrap { max-width: 1100px; }
+  .logo { width: 30px; height: 30px; }
+  .sub { display: none; }
+  .sheet-card { height: calc(100dvh - var(--hdr) - env(safe-area-inset-bottom, 0px) - 2 * var(--gap)); min-height: 312px; max-height: none; padding: 4px 6px; }
+  .blk { grid-template-rows: repeat(10, minmax(0, 1fr)); }
+  .sheet .tr.x.sum:not(.low) { display: contents; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (min-width: 560px), (orientation: landscape) and (min-width: 768px) and (min-height: 500.02px) {
+  .sheet { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; }
+  .blk { display: grid; min-height: 0; grid-template-columns: minmax(96px, var(--labw)) repeat(var(--cols), minmax(0, 1fr)); }
+  .sheet .tr.x.hd { display: contents; }
+  .blk:first-child .tr:last-child .c { border-bottom: 0; }
+}
+/* iPad und Rechner: Info-Leiste (wer ist dran, Stand je Spieler), Zwischensummen, Spalte des Spielers getönt */
+@media (min-width: 768px) and (min-height: 500.02px) {
+  .wrap { max-width: 1000px; }
+  .screen {
+    display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--gap); min-height: 860px; max-height: 1240px;
+    height: calc(100dvh - var(--hdr) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2 * var(--gap));
+  }
+  .info { display: grid; gap: 8px; }
+  .sheet-card { height: auto; min-height: 0; max-height: none; padding: 8px; }
+  .sheet { grid-template-rows: minmax(0, 1.1fr) repeat(6, minmax(0, 1fr)) minmax(0, .8fr) minmax(0, 1fr) minmax(0, .8fr) repeat(8, minmax(0, 1fr)) minmax(0, .8fr) minmax(0, 1.2fr); }
+  .sheet .tr.x.sum { display: contents; }
+  .blk:last-child .tr:nth-last-child(3) .c { border-bottom: 1px solid var(--sep); }
+  .c, .cell { font-size: 18px; }
+  .c.lab, .sheet.many .c.lab { gap: 10px; padding-left: 10px; font-size: 16px; }
+  .sheet.many .c.lab { gap: 7px; padding-left: 7px; font-size: 15px; }
+  .sheet.many, .sheet.many .blk { grid-template-columns: minmax(118px, var(--labw)) repeat(var(--cols), minmax(0, 1fr)); }
+  .die, .sheet.many .die { width: 21px; height: 21px; }
+  .calc { font-size: 16px; }
+  .name { font-size: 16px; }
+  .name .full { display: inline; }
+  .name .short { display: none; }
+  .tr.total .c { font-size: 21px; }
+  .tr.total .c.lab { font-size: 16px; }
+  .cell { border-radius: 10px; }
+  #diceBtn, #board { display: none; }
+  .below { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+  .below > .card:nth-last-child(1):nth-child(1), #histCard[hidden] + .card { grid-column: 1 / -1; }
+  /* Rückfragen mittig statt als Blatt von unten */
+  .modal-backdrop { align-items: center; }
+  .modal { width: min(100%, 480px); }
+  .grabber { display: none; }
+}
+@media (orientation: landscape) and (min-width: 768px) and (min-height: 500.02px) {
+  .wrap { max-width: 1320px; }
+  .screen { min-height: 600px; max-height: 960px; }
+  .info { grid-template-columns: 236px minmax(0, 1fr); }
+  .now { flex-direction: column; align-items: stretch; justify-content: space-between; }
+  .now .txt { flex: none; }
+  .now .btn { flex: 1; padding: 0 10px; }
+  .sheet, .sheet.many { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); }
+  .blk { grid-template-rows: repeat(11, minmax(0, 1fr)); }
+  .sheet .tr.x.cnt { display: contents; }
+}
+@media (min-width: 1600px) and (min-height: 1000px) { .wrap { max-width: 1500px; } }
+/* Getönte Spalte überall außer am Handy hoch */
+@media (min-width: 768px), (orientation: landscape) and (min-width: 560px) {
+  .tr:not(.total) .c.me { background: color-mix(in srgb, var(--p1) 9%, var(--card)); }
+  .c.me .cell.empty::after, .c.me .calc.none::after { background: color-mix(in srgb, var(--p1) 45%, var(--card)); }
+  .name.turn { background: var(--p1); color: var(--on-p1); height: calc(100% - 6px); }
+  .name.turn::before { display: none; }
+}
+/* Zwischensummen */
+.tr.sum .c { font-size: 15px; font-weight: 600; color: var(--text); background: var(--well); }
+.tr.sum .c.lab { font-weight: 500; }
+.tr.cnt .c { font-size: 14px; color: var(--mute); }
+@media (max-height: 500px) { .tr.sum .c { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
@@ -360,16 +471,29 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
 <div class="wrap">
 <main>
 
+  <div class="screen">
+  <section class="info" aria-label="Spielstand">
+    <div class="card now">
+      <div class="txt" role="status"><b id="nowName"></b><small id="nowSub"></small></div>
+      <div class="btns">
+        <button class="btn" id="nowMain" type="button"></button>
+        <button class="btn secondary" id="nowOrder" type="button">Reihenfolge</button>
+      </div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </section>
   <section class="card sheet-card" aria-label="Spielzettel">
     <div class="sheet" id="sheet" role="table" aria-label="Spielzettel"></div>
   </section>
+  </div>
 
-  <section class="card">
+  <section class="card" id="board">
     <h2 class="card-title" id="boardTitle">Spielstand</h2>
     <ol class="scoreboard" id="scoreboard"></ol>
     <button class="btn secondary" id="showResult" type="button" style="margin-top:12px" hidden>Ergebnis ansehen</button>
   </section>
 
+  <div class="below">
   <section class="card" id="histCard" hidden>
     <h2 class="card-title">Bestenliste</h2>
     <table class="stats" id="stats"></table>
@@ -385,14 +509,16 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
         <svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Neues Spiel
       </button>
       <button class="btn secondary" id="addPlayer" type="button">Spieler hinzufügen</button>
+      <button class="btn secondary" id="orderBtn" type="button">Reihenfolge</button>
     </div>
     <div class="toolbar" style="margin-top:8px; gap:20px">
       <button class="btn ghost" id="exportBtn" type="button">Sichern</button>
       <button class="btn ghost" id="importBtn" type="button">Wiederherstellen</button>
     </div>
     <input id="importFile" type="file" accept="application/json,.json" hidden>
-    <p class="note">Feld antippen, um Punkte einzutragen. Ohne echte Würfel hilft der Würfel oben: bis zu dreimal würfeln, Würfel antippen zum Liegenlassen, dann das Feld wählen. Der Punkt vor dem Namen zeigt, wer dran ist. Namen antippen, um Spieler umzubenennen, zu verschieben oder zu entfernen. Fertige Partien landen automatisch in der Bestenliste, „Sichern“ nimmt sie mit. Die Bonus-Zeile zeigt, wie weit ein Spieler über oder unter dem Soll liegt (drei Würfel je Zahl, so reicht es genau für 63). Der Spielstand bleibt auf diesem Gerät gespeichert, der Bildschirm bleibt während des Spiels an.</p>
+    <p class="note">Feld antippen, um Punkte einzutragen. Ohne echte Würfel hilft der Würfel oben: bis zu dreimal würfeln, Würfel antippen zum Liegenlassen, dann das Feld wählen. Der markierte Name zeigt, wer dran ist. Namen antippen, um Spieler umzubenennen, zu verschieben oder zu entfernen. Unter „Reihenfolge“ legst du fest, wer startet und wer danach kommt. Fertige Partien landen automatisch in der Bestenliste, „Sichern“ nimmt sie mit. Die Bonus-Zeile zeigt, wie weit ein Spieler über oder unter dem Soll liegt (drei Würfel je Zahl, so reicht es genau für 63). Der Spielstand bleibt auf diesem Gerät gespeichert, der Bildschirm bleibt während des Spiels an.</p>
   </section>
+  </div>
 
 </main>
 </div>
@@ -482,6 +608,8 @@ function normalize(x) {
    extraKniff: Math.min(9, Math.max(0, Math.floor(Number(p && (p.extraKniff ?? p.extraKniffel)) || 0)))
   };
  });
+ // Wer startet (null = der Erste in der Reihenfolge)
+ x.start = x.players.some(p=>p.id===x.start) ? x.start : null;
  // Laufender Wurf (Würfel in der App)
  const w = x.roll;
  x.roll = w && x.players.some(p=>p.id===w.pid) && [1,2,3].includes(w.n) && Array.isArray(w.dice) && w.dice.length===5 && w.dice.every(d=>Number.isInteger(d) && d>=1 && d<=6)
@@ -603,12 +731,17 @@ const gameDate = () => {
  return isNaN(d) ? '' : d.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
 };
 
+// Gespielt wird in der Reihenfolge der Spalten, beginnend beim Startspieler
+function playOrder() {
+ const P = state.players, i = Math.max(0, P.findIndex(p=>p.id===state.start));
+ return P.slice(i).concat(P.slice(0,i));
+}
 // Wer ist dran? Reihum der Erste mit den wenigsten eingetragenen Feldern
 const filledCount = p => CATS.filter(c=>score(p,c.id)!==null).length;
 function turnId() {
  if(state.players.length<2 || allDone()) return null;
  const min = Math.min(...state.players.map(filledCount));
- return state.players.find(p=>filledCount(p)===min).id;
+ return playOrder().find(p=>filledCount(p)===min).id;
 }
 
 // Würfelaugen als SVG (statt Unicode-Würfelzeichen)
@@ -651,14 +784,14 @@ function bonusCell(p) {
  return {cls: d>=0 ? 'par' : '', html:sign, label:`${u} von 63, ${d>=0 ? d+' über' : (-d)+' unter'} dem Soll`};
 }
 
-function cellBtn(p, c) {
+function cellBtn(p, c, me) {
  const isExtra = c.id==='extra';
  const v = isExtra ? (score(p,'kniff')===50 ? p.extraKniff : null) : score(p,c.id);
  const label = isExtra ? (v===null ? 'erst nach einem Kniff möglich' : v+' mal 50 Punkte') : (v===null ? 'leer' : v===0 ? 'gestrichen' : v+' Punkte');
  const shown = isExtra ? (v ? '+'+v*50 : '') : (v===null ? '' : v===0 ? '–' : v);
  const cls = (v===null || (isExtra && !v)) ? 'empty' : v===0 ? 'zero' : 'filled';
  const dis = isExtra && v===null ? ' disabled' : '';
- return `<div class="c" role="cell"><button type="button" class="cell ${cls}" data-cell="${p.id}|${c.id}" aria-label="${esc(p.name)}, ${c.name}: ${label}"${dis}>${shown}</button></div>`;
+ return `<div class="c ${me}" role="cell"><button type="button" class="cell ${cls}" data-cell="${p.id}|${c.id}" aria-label="${esc(p.name)}, ${c.name}: ${label}"${dis}>${shown}</button></div>`;
 }
 
 function render() {
@@ -670,22 +803,31 @@ function render() {
  sheet.classList.toggle('many', many);
  const row = (cls, html) => `<div class="tr ${cls||''}" role="row">${html}</div>`;
  const lab = (inner, title, cls) => `<div class="c lab ${cls||''}" role="rowheader" title="${esc(title)}">${inner}</div>`;
- let h = row('', `<div class="c corner" role="columnheader">Spieler</div>` + P.map((p,i)=>
-  `<div class="c" role="columnheader"><button type="button" class="name ${p.id===lead?'lead':''} ${p.id===turn?'turn':''}" data-player="${p.id}" title="${esc(p.name)}" aria-label="${esc(p.name)}${p.id===turn?' (ist dran)':''}: Spieler bearbeiten">${esc(names[i])}</button></div>`).join(''));
+ const me = p => p.id===turn ? 'me' : '';
+ const cells = fn => P.map(p=>`<div class="c ${me(p)}" role="cell">${fn(p)}</div>`).join('');
+ const head = cls => row(cls, `<div class="c corner" role="columnheader">Spieler</div>` + P.map((p,i)=>
+  `<div class="c ${me(p)}" role="columnheader"><button type="button" class="name ${p.id===lead?'lead':''} ${p.id===turn?'turn':''}" data-player="${p.id}" title="${esc(p.name)}" aria-label="${esc(p.name)}${p.id===turn?' (ist dran)':''}: Spieler bearbeiten"><span class="short">${esc(names[i])}</span><span class="full">${esc(p.name)}</span></button></div>`).join(''));
+ let h = '<div class="blk" role="rowgroup">' + head('');
  UPPER.forEach(c=>{
-  h += row('', lab(`${die(c.face)}<span>${c.name}</span>`, c.name) + P.map(p=>cellBtn(p,c)).join(''));
+  h += row('', lab(`${die(c.face)}<span>${c.name}</span>`, c.name) + P.map(p=>cellBtn(p,c,me(p))).join(''));
  });
- h += row('split', lab('<span>Bonus</span>', 'Bonus: +35 ab 63 Punkten oben. Die Zahl zeigt den Stand gegenüber drei Würfeln je Zahl.') + P.map(p=>{
+ h += row('x sum', lab('<span>Summe oben</span>', 'Summe oben ohne Bonus, ab 63 gibt es 35 Punkte dazu') + cells(upper));
+ h += row('split', lab('<span>Bonus</span>', 'Bonus: +35 ab 63 Punkten oben. Die Zahl zeigt den Stand gegenüber drei Würfeln je Zahl.') + cells(p=>{
   const b = bonusCell(p);
-  return `<div class="c" role="cell"><span class="calc ${b.cls}" aria-label="${esc(p.name)}, Bonus: ${b.label}" title="${b.label}">${b.html}</span></div>`;
- }).join(''));
+  return `<span class="calc ${b.cls}" aria-label="${esc(p.name)}, Bonus: ${b.label}" title="${b.label}">${b.html}</span>`;
+ }));
+ h += row('x sum split', lab('<span>Oben gesamt</span>', 'Oben gesamt mit Bonus') + cells(p=>upper(p)+upperBonus(p)));
+ h += row('x cnt', lab('<span>Eingetragen</span>', 'Ausgefüllte Felder') + cells(p=>filledCount(p)+' von '+CATS.length));
+ h += '</div><div class="blk" role="rowgroup">' + head('x hd');
  CATS.filter(c=>c.type!=='upper').forEach(c=>{
-  h += row('', lab(`<span>${c.short||c.name}</span>`, c.name) + P.map(p=>cellBtn(p,c)).join(''));
+  h += row('', lab(`<span>${c.short||c.name}</span>`, c.name) + P.map(p=>cellBtn(p,c,me(p))).join(''));
  });
  const extraOn = P.some(p=>score(p,'kniff')===50);
- h += row('', lab('<span>Zusatz</span>', 'Zusatz-Kniff: je +50 Punkte, sobald ein Kniff eingetragen ist', extraOn?'':'off') + P.map(p=>cellBtn(p,EXTRA)).join(''));
- h += row('total', lab('<span>Gesamt</span>', 'Gesamt') + P.map(p=>`<div class="c" role="cell">${total(p)}</div>`).join(''));
+ h += row('', lab('<span>Zusatz</span>', 'Zusatz-Kniff: je +50 Punkte, sobald ein Kniff eingetragen ist', extraOn?'':'off') + P.map(p=>cellBtn(p,EXTRA,me(p))).join(''));
+ h += row('x sum low', lab('<span>Unten gesamt</span>', 'Unten gesamt') + cells(lower));
+ h += row('total', lab('<span>Gesamt</span>', 'Gesamt') + cells(total)) + '</div>';
  sheet.innerHTML = h;
+ renderInfo(turn);
 
  const finished = allDone();
  $('boardTitle').textContent = finished ? 'Partie beendet' : 'Spielstand';
@@ -696,6 +838,25 @@ function render() {
   `<li class="scoreline ${p.id===lead?'lead':''}"><span>${esc(p.name)}${p.id===lead?(finished?' gewinnt':' führt'):''}${done(p)&&!finished?' ist fertig':''}</span><strong>${total(p)} Punkte</strong></li>`).join('');
  $('diceBtn').hidden = finished;
  renderHistory();
+}
+
+// Info-Leiste: wer ist dran, Runde, Stand je Spieler
+function renderInfo(turn) {
+ const P = state.players, finished = allDone(), O = playOrder(), top = Math.max(...P.map(total));
+ const now = P.find(p=>p.id===turn), min = Math.min(...P.map(filledCount));
+ const next = now && O.slice(O.indexOf(now)+1).concat(O).find(p=>p!==now && !done(p));
+ const win = P.filter(p=>total(p)===top);
+ $('nowName').textContent = finished ? (P.length===1 ? 'Geschafft!' : win.length>1 ? 'Unentschieden!' : win[0].name+' gewinnt!') : now ? now.name+' ist dran' : P[0].name;
+ $('nowSub').textContent = finished ? 'Partie beendet' : `Runde ${min+1} von ${CATS.length}` + (next ? ', danach '+next.name : '');
+ $('nowMain').textContent = finished ? 'Ergebnis' : 'Würfeln';
+ $('nowOrder').hidden = $('orderBtn').hidden = P.length<2;
+ $('tiles').innerHTML = P.map(p=>{
+  const u = upper(p), t = total(p), bonus = u>=63 ? '+35' : UPPER.every(c=>score(p,c.id)!==null) ? 'keiner' : 'noch '+(63-u);
+  const gap = P.length<2 || !top ? '' : t===top ? (win.length>1 ? 'gleichauf' : finished ? 'Sieger' : 'führt') : '−'+(top-t);
+  const line = (a,b) => `<span class="l"><span>${a}</span>${b}</span>`;
+  return `<button type="button" class="tile ${p.id===turn?'on':''}" data-player="${p.id}"${p.id===turn?' aria-current="true"':''}><span class="n">${esc(p.name)}</span><span class="t">${t}<small>${gap}</small></span>` +
+   line('Felder', filledCount(p)+'/'+CATS.length) + line('Oben', u+upperBonus(p)) + line('Unten', lower(p)) + line('Bonus', bonus) + '</button>';
+ }).join('');
 }
 
 function flash(pid, cid) {
@@ -778,8 +939,7 @@ function openScore(pid, cid) {
  // Zeigen, welches Feld gerade bearbeitet wird
  const b = $('sheet').querySelector(`[data-cell="${pid}|${cid}"]`);
  if(b) b.classList.add('picked');
- const n = $('sheet').querySelector(`[data-player="${pid}"]`);
- if(n) n.classList.add('picked');
+ $('sheet').querySelectorAll(`[data-player="${pid}"]`).forEach(n=>n.classList.add('picked'));
 }
 
 function setScore(v, more) {
@@ -882,6 +1042,7 @@ function openRename(p) {
 function openRemove(p) {
  openModal({ title:p.name+' entfernen?', sub:'Alle Punkte in dieser Spalte werden gelöscht.', action:{label:'Entfernen', cls:'danger', run:()=>{
   remember();
+  if(state.start===p.id) state.start = playOrder()[1].id;
   state.players = state.players.filter(x=>x.id!==p.id);
   closeModal(); commit(); toast(p.name+' entfernt', UNDO);
  }}});
@@ -895,17 +1056,54 @@ function openAddPlayer() {
  }}});
 }
 
+/* ---------- Reihenfolge und Startspieler: erst als Entwurf, gilt nach „Übernehmen“ ---------- */
+const rnd = n => { const a = new Uint32Array(1), lim = 4294967296 - 4294967296%n; do crypto.getRandomValues(a); while(a[0]>=lim); return a[0]%n; };
+const newDraft = () => ({ seats:state.players.map(p=>({id:p.id, name:p.name})), start:state.start || null });
+const ARROW = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d<0 ? 'M12 19V5M6 11l6-6 6 6' : 'M12 5v14M6 13l6 6 6-6'}"/></svg>`;
+const orderHtml = () => '<ol class="seats" id="seats"></ol><div class="order" style="margin-top:0"><button type="button" class="btn secondary" data-seat="luck">Start auslosen</button><button type="button" class="btn secondary" data-seat="mix">Mischen</button></div>';
+function paintSeats(focus) {
+ const {seats} = active.draft, start = active.draft.start || seats[0].id;
+ $('seats').innerHTML = seats.map((s,i)=>`<li><span class="who">${esc(s.name)}</span>` +
+  `<button type="button" class="st" data-seat="start|${i}" aria-pressed="${s.id===start}" aria-label="${esc(s.name)} startet">${s.id===start ? 'Startet' : 'Start'}</button>` +
+  [-1,1].map(d=>`<button type="button" data-seat="${d}|${i}" aria-label="${esc(s.name)} nach ${d<0 ? 'oben' : 'unten'}" ${seats[i+d] ? '' : 'disabled'}>${ARROW(d)}</button>`).join('') + '</li>').join('');
+ const f = focus && $('seats').querySelector(`[data-seat="${focus}"]:not(:disabled)`);
+ if(f) f.focus();
+}
+function moveSeat(cmd) {
+ const d = active.draft, S = d.seats, [what,at] = cmd.split('|'), i = +at;
+ if(what==='luck') d.start = S[rnd(S.length)].id;
+ else if(what==='mix') { for(let k=S.length-1; k>0; k--) { const j = rnd(k+1); [S[k],S[j]] = [S[j],S[k]]; } d.start = null; }
+ else if(what==='start') d.start = S[i].id;
+ else { const j = i + Number(what); [S[i],S[j]] = [S[j],S[i]]; paintSeats(what+'|'+j); return; }
+ paintSeats(what==='start' ? cmd : null);
+}
+function openOrder() {
+ openModal({ title:'Reihenfolge', sub:'Gespielt wird von oben nach unten, nach dem Letzten geht es oben weiter.', html:orderHtml(), action:{label:'Übernehmen', run:()=>{
+  const {seats, start} = active.draft;
+  remember();
+  state.players = seats.map(s=>state.players.find(p=>p.id===s.id)); state.start = start;
+  closeModal(); commit(); toast('Reihenfolge geändert', UNDO);
+ }} });
+ active = {type:'order', draft:newDraft()}; paintSeats();
+}
+
 /* Neues Spiel */
-function startNew(msg) {
+function startNew(msg, draft=newDraft()) {
  remember();
- state = fresh(state.players.map(p=>p.name));
+ const at = draft.seats.findIndex(s=>s.id===draft.start);
+ state = fresh(draft.seats.map(s=>s.name));
+ state.start = at<0 ? null : state.players[at].id;
  closeModal(); commit();
  window.scrollTo({top:0});
  toast(msg || 'Neues Spiel gestartet', UNDO);
 }
 function openNewGame() {
  if(!anyScore()) { startNew(); return; }
- openModal({ title:'Neues Spiel?', sub:'Alle Punkte werden gelöscht. Die Spieler bleiben.', action:{label:'Neues Spiel', cls:'danger', run:()=>startNew()} });
+ const more = state.players.length>1;
+ openModal({ title:'Neues Spiel?', sub:'Alle Punkte werden gelöscht. Die Spieler bleiben.'+(more ? ' Wer startet?' : ''), html:more ? orderHtml() : '',
+  action:{label:'Neues Spiel', cls:'danger', run:()=>startNew('', active ? active.draft : undefined)} });
+ if(more) { active = {type:'order', draft:newDraft()}; paintSeats(); }
+ $('modalAction').focus();
 }
 
 /* Ergebnis am Ende: Platzierung, Zettel ansehen (für einen Screenshot) oder Revanche */
@@ -949,6 +1147,7 @@ $('modalContent').addEventListener('click', e=>{
   if(f) { const [cid,v] = f.dataset.fit.split('|'); takeFit(cid, Number(v)); }
   return;
  }
+ if(active.type==='order') { const s = e.target.closest('[data-seat]'); if(s) moveSeat(s.dataset.seat); return; }
  const a = e.target.closest('[data-act]');
  const p = active.type==='player' && state.players.find(x=>x.id===active.pid);
  if(!a || !p) return;
@@ -989,6 +1188,9 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape' && $('modalBackdro
 })();
 
 $('diceBtn').onclick = openDice;
+$('nowMain').onclick = ()=> allDone() ? openResult() : openDice();
+$('nowOrder').onclick = $('orderBtn').onclick = openOrder;
+$('tiles').addEventListener('click', e=>{ const b = e.target.closest('[data-player]'); if(b) openPlayer(b.dataset.player); });
 $('addPlayer').onclick = openAddPlayer;
 $('newGame').onclick = openNewGame;
 $('showResult').onclick = openResult;
