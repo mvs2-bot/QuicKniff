@@ -100,6 +100,39 @@ select pg_temp.check(public.quickniff_set(pg_temp.id('s'), pg_temp.key('i'), pg_
 insert into t values ('n', public.quickniff_join(pg_temp.g('s')->>'code', 'Anna'));
 select pg_temp.check(pg_temp.g('n')->>'error' is null, 'nach der Revanche kann jemand dazukommen');
 
+-- Würfel vom Server: i = Mitspielerin, s = Eröffner; Runde 2 läuft, Würfel stehen auf „app“
+create function pg_temp.roll(who text, whom text, n int, hold text, r int default 2) returns jsonb language sql as $$
+    select public.quickniff_roll(pg_temp.id('s'), pg_temp.key(who), pg_temp.me(whom), r, n, hold) $$;
+create function pg_temp.pl(j jsonb, whom text) returns jsonb language sql as $$
+    select x from jsonb_array_elements(j->'players') x where x->>'id' = pg_temp.me(whom)::text $$;
+select pg_temp.check(pg_temp.roll('i', 's', 1, '00000')->>'error' = 'spalte', 'niemand würfelt für andere');
+select pg_temp.check(pg_temp.roll('i', 'i', 4, '00000')->>'error' = 'wurf' and pg_temp.roll('i', 'i', 1, 'x')->>'error' = 'wurf', 'ungültiger Wurf abgelehnt');
+select pg_temp.check(pg_temp.pl(pg_temp.roll('i', 'i', 1, '00000', 1), 'i')->>'roll' = '', 'Wurf der alten Partie verfällt');
+insert into t values ('w1', pg_temp.roll('i', 'i', 1, '11111'));
+select pg_temp.check(pg_temp.pl(pg_temp.g('w1'), 'i')->>'roll' ~ '^[1-6]{5}$', 'erster Wurf: fünf neue Würfel');
+select pg_temp.check(pg_temp.pl(pg_temp.roll('i', 'i', 1, '00000'), 'i') = pg_temp.pl(pg_temp.g('w1'), 'i'), 'zweiter Versuch würfelt nicht neu');
+insert into t values ('w2', pg_temp.roll('i', 'i', 2, '11000'));
+select pg_temp.check(pg_temp.pl(pg_temp.g('w2'), 'i')->>'roll' ~ '^[1-6]{5}/[a-f]{2}[1-6]{3}$'
+    and translate(substr(pg_temp.pl(pg_temp.g('w2'), 'i')->>'roll', 7, 2), 'abcdef', '123456') = left(pg_temp.pl(pg_temp.g('w1'), 'i')->>'roll', 2), 'gehaltene Würfel bleiben liegen');
+insert into t values ('w3', pg_temp.roll('i', 'i', 3, '00000'));
+select pg_temp.check(length(pg_temp.pl(pg_temp.g('w3'), 'i')->>'roll') = 17 and pg_temp.roll('i', 'i', 3, '00000') = pg_temp.g('w3'), 'nach drei Würfen ist Schluss');
+insert into t values ('w4', public.quickniff_set(pg_temp.id('s'), pg_temp.key('i'), pg_temp.me('i'), 2, '{"chance":12}', 0));
+select pg_temp.check(pg_temp.pl(pg_temp.g('w4'), 'i')->>'roll' = '' and pg_temp.pl(pg_temp.g('w4'), 'i')->'turns'->>0 = 'chance:' || (pg_temp.pl(pg_temp.g('w3'), 'i')->>'roll'), 'Eintrag schließt den Zug ab');
+insert into t values ('w5', public.quickniff_set(pg_temp.id('s'), pg_temp.key('i'), pg_temp.me('i'), 2, '{}', 0));
+select pg_temp.check(pg_temp.pl(pg_temp.g('w5'), 'i')->>'roll' = pg_temp.pl(pg_temp.g('w3'), 'i')->>'roll' and pg_temp.pl(pg_temp.g('w5'), 'i')->'turns' = '[]', 'Rückgängig: Würfel liegen wieder da');
+insert into t values ('w6', public.quickniff_set(pg_temp.id('s'), pg_temp.key('i'), pg_temp.me('i'), 2, '{"ones":3}', 0));
+select pg_temp.check(pg_temp.pl(pg_temp.g('w6'), 'i')->'turns'->>0 like 'ones:%', 'danach zählt das neue Feld');
+select public.quickniff_host(pg_temp.id('s'), pg_temp.key('s'), 'dice', '{"dice":"echt"}');
+select pg_temp.check(pg_temp.pl(pg_temp.roll('i', 'i', 1, '00000'), 'i')->>'roll' = '', 'mit echten Würfeln würfelt der Server nicht');
+select pg_temp.check(pg_temp.denied('select public.quickniff_die()'), 'Würfel-Helfer von außen gesperrt');
+reset role;
+-- Gleichverteilung: 60.000 Würfel, Chi-Quadrat mit 5 Freiheitsgraden unter 30 (Zufallstreffer darüber: 1 zu 60.000)
+select pg_temp.check((select count(*) = 6 and sum((c - 10000.0) ^ 2 / 10000) < 30
+    from (select count(*) c from (select public.quickniff_die() d from generate_series(1, 60000)) x group by d) y), 'Würfel sind fair verteilt');
+select pg_temp.login(null);
+select public.quickniff_host(pg_temp.id('s'), pg_temp.key('s'), 'dice', '{"dice":"app"}');
+select pg_temp.check(pg_temp.pl(public.quickniff_host(pg_temp.id('s'), pg_temp.key('s'), 'again', '{}'), 'i')->'turns' = '[]', 'Revanche beginnt ohne alte Würfe');
+
 -- Verlassen: Eröffner gibt die Leitung ab, der Letzte löscht die Partie
 select public.quickniff_leave(pg_temp.id('s'), pg_temp.key('s'));
 insert into t values ('nl', public.quickniff_state(pg_temp.id('s'), pg_temp.key('i')));

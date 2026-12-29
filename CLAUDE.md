@@ -27,7 +27,8 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 | `manifest.json`, `icon.svg`, `icon-maskable.svg`, `icons/` | PWA |
 
 ## Hinweise
-- Würfel in der App (`openDice`, `rollPoints`): laufender Wurf in `state.roll` (Teil des Spielstands, von `normalize()` geprüft), Zufall nur über `w6()` (`crypto`).
+- Würfel in der App (`openDice`, `rollDice`): laufender Wurf in `state.roll` (von `normalize()` geprüft), Zufall nur über `w6()` (`crypto`) bzw. in der gemeinsamen Partie vom Server.
+- Würfe als Text: `51234/a6234`, liegen gelassene als Buchstabe (a = 1 … f = 6), laufend in `state.roll.r`, fertige Züge in `player.turns` (`kniff:51234/a6234`, auch in der Bestenliste). Nur über `closeTurn()`/`reopenTurn()` ändern, immer durch `isRoll`/`okTurns` lesen. Statistik `openStats()`/`diceStats()`: Glück = bester Punktwert minus Erwartungswert über alle möglichen Würfe.
 - Startspieler: `state.start` (Spieler-ID oder null = erste Spalte), Zugfolge nur über `playOrder()`/`turnId()`. Dialog „Reihenfolge“ arbeitet auf einem Entwurf (`newDraft`, `moveSeat`). Spielstand-Schlüssel und Format abwärtskompatibel halten, Einträge dürfen bei Updates nie verloren gehen.
 - Der Zettel besteht aus zwei Blöcken `.blk` (Handy hoch: `display: contents`); Zeilen `.tr.x` (zweiter Kopf, Zwischensummen, Zähler) sind nur in größeren Ansichten sichtbar.
 - Ansicht `<html data-ansicht="kompakt|detail">` (`quickniff-ansicht`, ohne Wahl nach Größe) und Akzent `<html data-farbe>` (`quickniff-farbe`, Liste `COLORS`, Werte `[data-farbe="…"]` hell + dunkel): beide setzt auch das Skript im `<head>`. CSS trennt Größe (Media Queries) und Ansicht (`[data-ansicht="detail"]`).
@@ -39,11 +40,12 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 - Der Block soll ohne Scrollen in eine Bildschirmhöhe passen (Regeln `max-height: 700px` und Querformat); Zellen deshalb 38 px hoch, die ganze Zeilenbreite ist Trefferfläche.
 
 ## Zusammen spielen (Abschnitt „Zusammen spielen“ am Ende von `index.html`)
-- **Supabase-Projekt „ohne-login“, nie „core“** (Stefan, 29.12.2026: „core“ ist für Apps mit Login, „ohne-login“ für Apps ohne Konto, vielleicht später weitere). Alles hier trägt das Präfix `quickniff_`. Schema in `datenbank/<YYYYMMDDHHMMSS>_<name>.sql` (eingespielte Dateien nie ändern, neue anlegen), Prüfung `./datenbank/test.sh` (nicht als root). Tabellen ohne jeden Direktzugriff, nur die Funktionen `quickniff_create/join/state/set/host/rename/leave/color`. Aufruf per `fetch` (`call()`), Fehler als `{ error }` → `NET_ERR`.
+- **Supabase-Projekt „ohne-login“, nie „core“** (Stefan, 29.12.2026: „core“ ist für Apps mit Login, „ohne-login“ für Apps ohne Konto, vielleicht später weitere). Alles hier trägt das Präfix `quickniff_`. Schema in `datenbank/<YYYYMMDDHHMMSS>_<name>.sql` (eingespielte Dateien nie ändern, neue anlegen), Prüfung `./datenbank/test.sh` (nicht als root). Tabellen ohne jeden Direktzugriff, nur die Funktionen `quickniff_create/join/state/set/host/rename/leave/color/roll`. Aufruf per `fetch` (`call()`), Fehler als `{ error }` → `NET_ERR`.
 - `net` = gemeinsame Partie (`localStorage['quickniff-zusammen-v1']`, enthält den geheimen Geräteschlüssel, nie anzeigen, loggen oder exportieren). Läuft sie (`playing()`), zeigt `state` ihren Zettel; die eigene Partie bleibt unverändert unter `quickniff-state-v1` und kommt mit `dropNet()` zurück.
 - Schreiben nur über `mine(p)` (eigene Spalte, beim Eröffner auch Mitspieler ohne Gerät), immer die ganze Spalte. `info[id].base` = Stand laut Server; Abweichung = noch nicht übertragen, `sync()` schickt nach. `take()` übernimmt Serverstand, ohne Eigenes zu überschreiben.
 - Live-Kanal (supabase-js 2.45.4 mit SRI, lädt erst bei Bedarf) meldet nur „neuer Stand“; ohne ihn fragt `tick()` alle 3–5 s nach. Namen anderer immer durch `esc()`.
 - `net.plus` = Datenbank liefert Farben und Würfelart (Migration 20261229190000); ohne sie sind beide Bedienteile ausgeblendet.
+- `net.rolls` = Server würfelt (Migration 20261229210000, `quickniff_roll`); ohne sie würfelt das Gerät und nichts wird gezeigt. `p_n` = wievielter Wurf, daher würfelt ein zweiter Versuch nach verlorener Antwort nicht neu. `turnRoll()` leitet `state.roll` aus `net.info[id].roll` ab, `paintLive()` malt die Kopfzeile, `followDice()` das Fenster der Zuschauer; was liegen bleibt, geht als Broadcast `halten` (nur Anzeige).
 - Wer ging (`gone()`), bleibt blass stehen, zählt aber nicht mehr: für Zugfolge, Ergebnis und Bestenliste `present()` statt `state.players` nehmen.
 - Links: `#spiel=<CODE>`. Kein Hinweis-Toast für Einträge anderer (verdeckt die Summenzeile), das Feld leuchtet kurz auf.
 

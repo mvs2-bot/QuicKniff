@@ -53,6 +53,13 @@ try {
   const c = await call('color', { ...B, p_player:b.me, p_color:'blau' });
   ok(c.players[1].color==='blau', 'Farbe gesetzt');
   ok((await call('host', { ...A, p_action:'dice', p_data:{ dice:'app' } })).dice==='app', 'Würfel umgestellt');
+  if('turns' in set.players[1]) { // ab Migration 20261229210000
+   const roll = (n, hold) => call('roll', { ...B, p_player:b.me, p_round:s.round, p_n:n, p_hold:hold });
+   const one = (await roll(1, '00000')).players[1].roll, two = (await roll(2, '01000')).players[1].roll;
+   ok(/^[1-6]{5}$/.test(one) && two.startsWith(one+'/') && two[7]==='abcdef'[one[1]-1], 'Server würfelt, gehaltener Würfel bleibt liegen');
+   const e = (await call('set', { ...B, p_player:b.me, p_round:s.round, p_scores:{ twos:6, chance:20 }, p_extra:0 })).players[1];
+   ok(e.roll==='' && e.turns.length===1 && e.turns[0]==='chance:'+two, 'Zug für die Statistik gemerkt');
+  } else console.log('Hinweis: Würfe vom Server fehlen noch in der Datenbank');
  } else console.log('Hinweis: Farben und Würfel fehlen noch in der Datenbank');
  ok((await call('set', { ...B, p_player:a.me, p_round:s.round, p_scores:{ twos:6 }, p_extra:0 })).error==='spalte', 'fremde Spalte gesperrt');
  while(!got.some(p=>p.payload && p.payload.rev===set.rev) && Date.now()-t0<15000) await wait(50);

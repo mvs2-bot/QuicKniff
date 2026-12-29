@@ -448,15 +448,59 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
 .dice circle { fill: var(--ink); }
 .dice [aria-pressed="true"] rect { fill: var(--p1); stroke: var(--p1); }
 .dice [aria-pressed="true"] circle { fill: var(--on-p1); }
-.dice button:disabled { cursor: default; opacity: .45; }
+.dice button:disabled { cursor: default; }
+.dice.none button { opacity: .45; }
+.dice .spin { animation: spin .5s linear infinite; }
+@keyframes spin { 0% { transform: rotate(-12deg) translateY(-3px); } 25% { transform: rotate(9deg) translateY(2px); } 50% { transform: rotate(-7deg) translateY(3px); } 75% { transform: rotate(13deg) translateY(-2px); } 100% { transform: rotate(-12deg) translateY(-3px); } }
 .dice .rolling { animation: roll .4s ease-out; }
 @keyframes roll { 0% { transform: translateY(-10px) rotate(-50deg) scale(.85); } 60% { transform: translateY(3px) rotate(10deg); } }
 .dice-hint { min-height: 20px; margin: 0 0 12px; font-size: 13px; color: var(--mute); text-align: center; }
 .fits { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .fits button { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 11px; background: var(--well); color: var(--ink); font-size: 14px; text-align: left; }
+.fits button:disabled { cursor: default; }
 .fits strong { font-variant-numeric: tabular-nums; }
 .fits .best { background: var(--p1-soft); color: var(--p1); }
 .fits .nil, .fits .nil strong { color: var(--mute); font-weight: 400; }
+/* Kleine Würfel: Kopfzeile der gemeinsamen Partie und Statistik */
+.mini i { display: block; width: var(--die, 21px); height: var(--die, 21px); flex: none; }
+.mini svg { display: block; width: 100%; height: 100%; }
+.mini rect { fill: var(--card); stroke: var(--mute); stroke-width: 1.2; }
+.mini circle { fill: var(--ink); }
+.mini .on rect { fill: var(--p1); stroke: var(--p1); }
+.mini .on circle { fill: var(--on-p1); }
+.mini .rolling { animation: roll .4s ease-out; }
+.live-dice { position: relative; display: block; max-width: 100%; padding: 0; border: 0; background: none; text-align: left; border-radius: 8px; }
+.live-dice::after { content: ""; position: absolute; inset: -6px; }
+.live-dice small { display: flex; gap: 5px; font-size: 12.5px; line-height: 17px; color: var(--mute); white-space: nowrap; }
+.live-dice b { color: var(--p1); overflow: hidden; text-overflow: ellipsis; }
+.live-dice em { flex: none; font-style: normal; }
+.live-dice span { display: flex; gap: 4px; margin-top: 2px; }
+.live-dice .none { opacity: .4; }
+.live-dice { width: 100%; } .live-dice i { flex: 0 1 var(--die, 21px); width: auto; height: auto; }
+@media (max-width: 359.98px) { .head:has(.live-dice:not([hidden])) ~ * #diceBtn { display: none; } } /* Antippen der Kopfzeile öffnet dasselbe Fenster */
+/* Würfel-Statistik */
+.toolbar.after { flex-wrap: wrap; } .toolbar.after .btn { flex: 1 1 140px; margin: 0; }
+.moment { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 12px; margin-bottom: 6px; padding: 10px 14px; border-radius: 12px; background: var(--well); color: var(--ink); }
+.moment > div { min-width: 0; }
+.moment b { display: block; font-size: 15px; } .moment small { display: block; font-size: 13px; color: var(--mute); overflow-wrap: anywhere; }
+.moment .mini { --die: 24px; grid-row: 2; display: flex; gap: 4px; }
+.moment strong { grid-row: 1 / 3; grid-column: 2; font-size: 22px; font-variant-numeric: tabular-nums; }
+.dicetab { margin: 10px 0 4px; }
+.dicetab th[scope="row"] { padding: 9px 0; border-top: 1px solid var(--sep); font-weight: 400; font-size: 13px; color: var(--text); text-align: left; }
+.dicetab thead td { border: 0; }
+.dicetab.many { table-layout: fixed; }
+.dicetab.many td, .dicetab.many thead th { padding: 1px 0 8px; border: 0; text-align: center; font-weight: 400; color: var(--text); }
+.dicetab.many .top { color: var(--p1); font-weight: 700; }
+.dicetab.many th[scope="row"] { padding: 7px 0 0; font-size: 12px; color: var(--mute); }
+.dicetab .top { color: var(--p1); font-weight: 700; }
+.dicetab .pc { margin-right: 4px; }
+.pips { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; text-align: center; font-variant-numeric: tabular-nums; }
+.pips small { display: block; font-size: 13px; color: var(--text); }
+.pips span { position: relative; display: flex; align-items: flex-end; height: 84px; margin: 4px 0 7px; }
+.pips span::after { content: ""; position: absolute; left: -4px; right: -4px; bottom: var(--exp); border-top: 1.5px dashed var(--mute); }
+.pips i { flex: 1; border-radius: 6px 6px 2px 2px; background: var(--p1); opacity: .85; }
+.pips svg { width: 22px; height: 22px; }
+.pips rect { fill: var(--card); stroke: var(--mute); stroke-width: 1.2; } .pips circle { fill: var(--ink); }
 
 .toast {
   position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px);
@@ -561,6 +605,7 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
 }
 /* iPad und Rechner: alles auf einem Bildschirm, größere Schrift */
 @media (min-width: 768px) and (min-height: 500.02px) {
+  .live-dice { --die: 26px; } .live-dice small { font-size: 13.5px; } .live-dice span { gap: 5px; }
   .wrap { max-width: 1000px; }
   .screen {
     display: grid; grid-template-rows: minmax(0, 1fr); gap: var(--gap); min-height: 720px; max-height: 1240px;
@@ -642,8 +687,9 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
   <div class="wrap bar">
     <img class="logo" src="icon.svg" alt="">
     <div class="head">
-      <h1>QuicKniff</h1>
-      <div class="sub" id="sub">Der schnelle digitale Kniff-Block</div>
+      <div id="headTxt"><h1>QuicKniff</h1>
+      <div class="sub" id="sub">Der schnelle digitale Kniff-Block</div></div>
+      <button class="mini live-dice" id="liveDice" type="button" hidden></button>
     </div>
     <div class="icons">
       <button class="icon-btn" id="diceBtn" type="button" aria-label="Würfeln" title="Würfeln">
@@ -710,7 +756,7 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
       <button class="btn ghost" id="importBtn" type="button">Wiederherstellen</button>
     </div>
     <input id="importFile" type="file" accept="application/json,.json" hidden>
-    <p class="note">Feld antippen, um Punkte einzutragen. Mit digitalen Würfeln würfelst du über den Würfel oben: bis zu dreimal würfeln, Würfel antippen zum Liegenlassen, dann das Feld wählen. Der markierte Name zeigt, wer dran ist. Namen antippen, um Spieler umzubenennen, einzufärben, zu verschieben oder zu entfernen. Unter „Reihenfolge“ legst du fest, wer startet und wer danach kommt. Fertige Partien landen automatisch in der Bestenliste, „Sichern“ nimmt sie mit. Die Bonus-Zeile zeigt, wie weit ein Spieler über oder unter dem Soll liegt (drei Würfel je Zahl, so reicht es genau für 63). Rechts oben wechselst du zwischen Kompakt und Details und wählst die Akzentfarbe. Mit „Zusammen“ links oben spielt jeder am eigenen Gerät: Einer eröffnet das Spiel, die anderen scannen den QR-Code oder geben den Code ein. Jeder füllt nur seine Spalte und sieht die der anderen. Dafür liegen Vornamen und Punkte höchstens 24 Stunden nach dem letzten Eintrag auf dem Server. Sonst bleibt der Spielstand nur auf diesem Gerät. Der Bildschirm bleibt während des Spiels an.</p>
+    <p class="note">Feld antippen, um Punkte einzutragen. Mit digitalen Würfeln würfelst du über den Würfel oben: bis zu dreimal würfeln, Würfel antippen zum Liegenlassen, dann das Feld wählen. Beim Zusammenspielen würfelt der Server und alle sehen oben die Würfel dessen, der dran ist, Antippen zeigt sie groß. Am Ende gibt es eine Würfel-Statistik. Der markierte Name zeigt, wer dran ist. Namen antippen, um Spieler umzubenennen, einzufärben, zu verschieben oder zu entfernen. Unter „Reihenfolge“ legst du fest, wer startet und wer danach kommt. Fertige Partien landen automatisch in der Bestenliste, „Sichern“ nimmt sie mit. Die Bonus-Zeile zeigt, wie weit ein Spieler über oder unter dem Soll liegt (drei Würfel je Zahl, so reicht es genau für 63). Rechts oben wechselst du zwischen Kompakt und Details und wählst die Akzentfarbe. Mit „Zusammen“ links oben spielt jeder am eigenen Gerät: Einer eröffnet das Spiel, die anderen scannen den QR-Code oder geben den Code ein. Jeder füllt nur seine Spalte und sieht die der anderen. Dafür liegen Vornamen, Punkte und Würfe höchstens 24 Stunden nach dem letzten Eintrag auf dem Server. Sonst bleibt der Spielstand nur auf diesem Gerät. Der Bildschirm bleibt während des Spiels an.</p>
   </section>
   </div>
 
@@ -775,6 +821,7 @@ const blankPlayer = name => ({
  id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random()),
  name,
  scores: {},
+ turns: [],
  extraKniff: 0
 });
 
@@ -786,6 +833,13 @@ function fresh(names=['Spieler 1','Spieler 2']) {
 function validScore(c, v) {
  return Number.isInteger(v) && (v===0 || (c.type==='upper' ? v%c.face===0 && v>0 && v<=5*c.face : c.type==='fixed' ? v===c.points : v>=5 && v<=30));
 }
+
+/* Würfe als Text: je Wurf fünf Zeichen, liegen gelassene Würfel als Buchstabe (a = 1 … f = 6), Würfe mit / getrennt.
+   Laufender Zug „51234/a6234“ in state.roll.r, fertige Züge mit Feld davor („kniff:51234/a6234“) in player.turns */
+const THROWS = '[1-6]{5}(?:/[1-6a-f]{5}){0,2}', isRoll = x => typeof x==='string' && RegExp('^'+THROWS+'$').test(x);
+const okTurns = x => Array.isArray(x) ? x.filter(t=>typeof t==='string' && RegExp('^(?:'+CATS.map(c=>c.id).join('|')+'):'+THROWS+'$').test(t)).slice(0,13) : [];
+const readThrow = t => ({ dice:[...t].map(c=>c>'9' ? c.charCodeAt(0)-96 : +c), hold:[...t].map(c=>c>'9') });
+function rollFrom(pid, r) { const t = r.split('/'); return { pid, r, n:t.length, ...readThrow(t[t.length-1]) }; }
 
 // Spielstand prüfen (localStorage und Sicherungsdatei): IDs landen im Markup, deshalb nur harmlose und eindeutige übernehmen
 function normalize(x) {
@@ -804,7 +858,7 @@ function normalize(x) {
    id,
    name: (p && p.name ? String(p.name).trim().slice(0,24) : '') || 'Spieler '+(i+1),
    color: okColor(p && p.color),
-   scores,
+   scores, turns: okTurns(p && p.turns),
    extraKniff: Math.min(9, Math.max(0, Math.floor(Number(p && (p.extraKniff ?? p.extraKniffel)) || 0)))
   };
  });
@@ -814,7 +868,7 @@ function normalize(x) {
  // Laufender Wurf (Würfel in der App)
  const w = x.roll;
  x.roll = w && x.players.some(p=>p.id===w.pid) && [1,2,3].includes(w.n) && Array.isArray(w.dice) && w.dice.length===5 && w.dice.every(d=>Number.isInteger(d) && d>=1 && d<=6)
-  ? { pid:w.pid, n:w.n, dice:w.dice, hold:w.dice.map((_,i)=>!!(w.hold && w.hold[i])) } : null;
+  ? { pid:w.pid, r:isRoll(w.r) && w.r.split('/').length===w.n ? w.r : '', n:w.n, dice:w.dice, hold:w.dice.map((_,i)=>!!(w.hold && w.hold[i])) } : null;
  return x;
 }
 
@@ -830,7 +884,7 @@ function normalizeHistory(x) {
   out.push({ id:g.id, players:g.players.slice(0,6).map((p,i)=>({
    name: (p && p.name ? String(p.name).trim().slice(0,24) : '') || 'Spieler '+(i+1),
    total: Math.min(2000, Math.max(0, Math.floor(Number(p && p.total) || 0))),
-   color: okColor(p && p.color),
+   color: okColor(p && p.color), turns: okTurns(p && p.turns),
    kniffs: Math.min(10, Math.max(0, Math.floor(Number(p && p.kniffs) || 0))) })) });
  }
  return out.sort((a,b)=>new Date(b.id)-new Date(a.id)).slice(0,MAX_GAMES);
@@ -843,7 +897,7 @@ function recordGame(id=state.createdAt, players=present(), full=allDone()) {
  const had = history.some(g=>g.id===id);
  if(typeof id!=='string' || isNaN(new Date(id)) || (!had && !full)) return;
  history = history.filter(g=>g.id!==id);
- if(full) history = normalizeHistory([{ id, players:players.map(p=>({ name:p.name, color:p.color, total:total(p), kniffs:score(p,'kniff')===50 ? 1+p.extraKniff : 0 })) }].concat(history));
+ if(full) history = normalizeHistory([{ id, players:players.map(p=>({ name:p.name, color:p.color, turns:p.turns, total:total(p), kniffs:score(p,'kniff')===50 ? 1+p.extraKniff : 0 })) }].concat(history));
  saveHistory();
 }
 const nf = n => n.toLocaleString('de-DE');
@@ -874,11 +928,12 @@ function openGame(id) {
  const g = history.find(x=>x.id===id); if(!g) return;
  const P = g.players.slice().sort((a,b)=>b.total-a.total);
  openModal({ title:new Date(g.id).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),
-  html:stage(P), cancel:'Schließen',
+  html:stage(P) + (P.some(p=>p.turns.length) ? STATBTN : ''), cancel:'Schließen',
   action:{label:'Löschen', cls:'danger', run:()=>{
    const old = history; history = history.filter(x=>x.id!==id); saveHistory(); closeModal(); renderHistory();
    toast('Partie gelöscht', {label:'Rückgängig', run:()=>{ history = old; saveHistory(); renderHistory(); }});
   }} });
+ if($('showStats')) $('showStats').onclick = ()=>openStats(P, ()=>openGame(id));
 }
 const placeOf = (P,p) => 1 + P.filter(q=>q.total>p.total).length;
 const CROWN = 'M3 26 1 8l9.5 6.5L19 1l8.5 13.5L37 8l-2 18z';
@@ -943,8 +998,9 @@ function undo() {
  undoSnap = null;
  if(!x) return;
  if(playing()) { // nur eigene Spalten zurücksetzen, die anderen haben inzwischen weitergespielt
-  x.players.forEach(q=>{ const p = state.players.find(y=>y.id===q.id); if(p && mine(p)) { p.scores = q.scores; p.extraKniff = q.extraKniff; } });
-  state.roll = x.roll;
+  x.players.forEach(q=>{ const p = state.players.find(y=>y.id===q.id); if(p && mine(p)) { p.scores = q.scores; p.extraKniff = q.extraKniff; p.turns = q.turns; } });
+  if(x.roll && net.info[x.roll.pid]) net.info[x.roll.pid].roll = x.roll.r;
+  state.roll = x.roll; turnRoll();
  } else state = x;
  closeModal(); commit(); toast('Rückgängig gemacht');
 }
@@ -982,10 +1038,14 @@ function turnId() {
  return playOrder().find(p=>!gone(p) && filledCount(p)===min).id;
 }
 
+const rollerId = () => turnId() || (present().length===1 && !allDone() ? present()[0].id : null);
+
 // Würfelaugen als SVG (statt Unicode-Würfelzeichen)
 const PIPS = {1:[[12,12]],2:[[8,8],[16,16]],3:[[7.5,7.5],[12,12],[16.5,16.5]],4:[[8,8],[16,8],[8,16],[16,16]],
  5:[[7.5,7.5],[16.5,7.5],[12,12],[7.5,16.5],[16.5,16.5]],6:[[8,7],[8,12],[8,17],[16,7],[16,12],[16,17]]};
 const die = n => `<svg class="die" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/>${PIPS[n].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.9"/>`).join('')}</svg>`;
+
+const face = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x=".6" y=".6" width="22.8" height="22.8" rx="5"/>${PIPS[d].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2"/>`).join('')}</svg>`; // gefüllt, zum Würfeln
 
 // Wer führt? Nur bei echtem Vorsprung.
 function leaderId() {
@@ -1081,7 +1141,7 @@ function render() {
  $('sub').textContent = finished && gameDate() ? 'Partie vom '+new Date(state.createdAt).toLocaleDateString('de-DE') : 'Der schnelle digitale Kniff-Block';
  $('scoreboard').innerHTML = P.slice().sort((a,b)=>total(b)-total(a)).map(p=>
   `<li class="scoreline ${p.id===lead?'lead':''}"><span>${p.color ? `<i class="pc"${tint(p)}></i>` : ''}${esc(nm(p))}${p.id===lead?(finished?say(p,' gewinnt',' gewinnst'):say(p,' führt',' führst')):''}${gone(p)?' (nicht mehr dabei)':done(p)&&!finished?say(p,' ist fertig',' bist fertig'):''}</span><strong>${total(p)} Punkte</strong></li>`).join('');
- $('diceBtn').hidden = finished || !appDice();
+ $('diceBtn').hidden = finished || !appDice(); paintLive();
  $('diceBtn').classList.toggle('go', state.dice==='app' && (!turn || mine(P.find(p=>p.id===turn))));
  renderHistory();
 }
@@ -1094,8 +1154,9 @@ function renderInfo(turn) {
  const win = A.filter(p=>total(p)===top);
  $('nowName').textContent = finished ? (A.length===1 ? 'Geschafft!' : win.length>1 ? 'Unentschieden!' : nm(win[0])+say(win[0],' gewinnt!',' gewinnst!')) : now ? nm(now)+say(now,' ist dran',' bist dran') : nm(A[0]);
  $('nowSub').textContent = finished ? 'Partie beendet' : `Runde ${min+1} von ${CATS.length}` + (next ? ', danach '+nm(next).replace(/^Du$/,'du') : '');
- $('nowMain').textContent = finished ? 'Ergebnis' : 'Würfeln';
- $('nowMain').disabled = !!(now && !mine(now)); $('nowMain').hidden = !finished && !appDice();
+ const watch = now && !mine(now);
+ $('nowMain').textContent = finished ? 'Ergebnis' : watch && net.rolls ? 'Zuschauen' : 'Würfeln';
+ $('nowMain').disabled = !!watch && !net.rolls; $('nowMain').hidden = !finished && !appDice();
  $('nowOrder').hidden = $('orderBtn').hidden = P.length<2 || (playing() && !leads());
  $('tiles').style.setProperty('--tc', P.length===4 ? 2 : Math.min(3, P.length)); // Handy hoch: Karten je Reihe
  $('tiles').innerHTML = P.map(p=>{
@@ -1183,7 +1244,7 @@ function openScore(pid, cid) {
   html: `<div class="choice-grid ${opts.length>8?'many':''}">` + opts.map(o=>
    `<button type="button" class="choice ${o.v===0?'zero':''} ${o.v===cur?'on':''}" data-choice="${o.v}">${o.label ?? (o.v===0?'–':o.v)}${o.hint?`<small>${o.hint}</small>`:''}</button>`).join('') + '</div>',
   action: cid!=='extra' && cur!==null ? {label:'Feld leeren', cls:'danger', run: ()=>{
-   remember(); delete p.scores[cid]; closeModal(); commit(); toast(c.name+' geleert', UNDO);
+   remember(); delete p.scores[cid]; reopenTurn(p, cid); closeModal(); commit(); toast(c.name+' geleert', UNDO);
   }} : null
  });
  active = {type:'score', pid, cid};
@@ -1203,14 +1264,15 @@ function setScore(v, more) {
  const {pid, cid} = active, wasDone = allDone();
  const c = cid==='extra' ? EXTRA : CATS.find(x=>x.id===cid);
  remember();
- if(cid==='extra') p.extraKniff = v; else { p.scores[cid] = v; if(more) more(); if(state.roll && state.roll.pid===pid) state.roll = null; }
+ if(cid==='extra') p.extraKniff = v; else { const empty = score(p,cid)===null; p.scores[cid] = v; if(more) more(); if(empty) closeTurn(p, cid); }
  closeModal(); commit(); flash(pid, cid);
  if(!wasDone && allDone()) { openResult(); return; }
  const what = cid==='extra' ? (v ? '+'+v*50 : '0') : (v===0 ? 'gestrichen' : v);
  toast(`${c.name}: ${what}`, UNDO);
 }
 
-/* ---------- Würfel in der App: bis zu drei Würfe, Würfel antippen = halten, dann Feld wählen ---------- */
+/* ---------- Würfel in der App: bis zu drei Würfe, Würfel antippen = halten, dann Feld wählen ----------
+   Zufall: hier aus dem Zufallsgenerator des Geräts für Verschlüsselung, in der gemeinsamen Partie würfelt der Server (quickniff_roll). */
 const w6 = () => { const a = new Uint8Array(1); do crypto.getRandomValues(a); while(a[0]>=252); return a[0]%6+1; };
 // Punkte, die der Wurf in einem Feld bringt
 function rollPoints(c, d, p) {
@@ -1229,35 +1291,104 @@ function rollPoints(c, d, p) {
   default: return sum;
  }
 }
+// Eintrag schließt den Zug ab, Zurücknehmen öffnet den letzten wieder (genauso rechnet quickniff_set auf dem Server)
+const shared = () => playing() && !!net.rolls; // gemeinsame Partie, der Server würfelt
+function closeTurn(p, cid) {
+ const w = state.roll, r = shared() ? net.info[p.id].roll : !playing() && w && w.pid===p.id ? w.r : '';
+ if(r) p.turns.push(cid+':'+r);
+ if(shared()) { net.info[p.id].roll = ''; turnRoll(); } else if(w && w.pid===p.id) state.roll = null;
+}
+function reopenTurn(p, cid) {
+ const i = p.turns.findIndex(t=>t.startsWith(cid+':')); if(i<0) return;
+ const [t] = p.turns.splice(i,1), r = t.split(':')[1]; if(i<p.turns.length) return;
+ if(shared()) { if(!net.info[p.id].roll) net.info[p.id].roll = r; turnRoll(); } else if(!state.roll) state.roll = rollFrom(p.id, r);
+}
+// Gemeinsame Partie: state.roll zeigt immer die Würfel dessen, der dran ist
+function turnRoll() {
+ if(!shared()) return;
+ const pid = rollerId(), r = pid && net.info[pid].roll, w = state.roll;
+ if(!r) state.roll = null; else if(!w || w.pid!==pid || w.r!==r) state.roll = rollFrom(pid, r);
+}
 function openDice() {
- const pid = turnId() || (present().length===1 && !allDone() ? present()[0].id : null);
- const p = state.players.find(x=>x.id===pid);
+ const p = state.players.find(x=>x.id===rollerId());
  if(!p) return;
- if(!mine(p)) { toast(p.name+' ist dran'); return; }
- if(state.roll && state.roll.pid!==pid) state.roll = null;
+ if(!mine(p) && !shared()) { toast(p.name+' ist dran'); return; }
+ if(state.roll && state.roll.pid!==p.id) state.roll = null;
  openModal({ title:nm(p)+(present().length>1?say(p,' ist dran',' bist dran'):''), sub:' ', html:'<div class="dice" id="dice"></div><p class="dice-hint" id="diceHint" role="status"></p><div class="fits" id="fits"></div>',
-  cancel:'Zum Zettel', action:{label:'Würfeln', run:()=>rollDice(p)} });
- active = {type:'dice', pid};
- paintDice(p); $('modalAction').focus();
+  cancel:'Zum Zettel', action:{label:'Würfeln', run:()=>rollDice(p.id)} });
+ active = {type:'dice', pid:p.id, r:state.roll && state.roll.r};
+ paintDice(); (mine(p) && !$('modalAction').hidden ? $('modalAction') : $('cancelModal')).focus();
 }
-function rollDice(p) {
- const w = state.roll || {pid:p.id, n:0, dice:[1,1,1,1,1], hold:[false,false,false,false,false]};
- if(w.n>=3 || (w.n && w.hold.every(Boolean))) return;
- const moved = w.hold.map(h=>!h);
- w.dice = w.dice.map((d,i)=>w.hold[i] ? d : w6()); w.n++; state.roll = w;
- save(); paintDice(p, moved);
+async function rollDice(pid) {
+ const w = state.roll || {pid, r:'', n:0, dice:[1,1,1,1,1], hold:[false,false,false,false,false]}, me = active;
+ if(me.busy || w.n>=3 || (w.n && w.hold.every(Boolean))) return;
+ if(!shared()) {
+  const old = w.r, first = !w.n;
+  w.dice = w.dice.map((d,i)=>w.hold[i] ? d : w6()); w.n++; state.roll = w;
+  if(old || first) w.r = (old ? old+'/' : '') + w.dice.map((d,i)=>w.hold[i] ? 'abcdef'[d-1] : d).join('');
+  save(); paintDice(w.hold.map(h=>!h)); return;
+ }
+ me.busy = true; me.err = ''; paintDice();
+ let e = '';
+ try {
+  const p = state.players.find(x=>x.id===pid);
+  for(let i=0; i<100 && syncing; i++) await new Promise(ok=>setTimeout(ok,50)); // erst muss der letzte Eintrag beim Server sein
+  if(sig(p)!==net.info[pid].base) await sync();
+  if(!shared() || !state.players.some(x=>x.id===pid && sig(x)===net.info[pid].base)) throw Error('offen');
+  const a = await call('roll', auth({ p_player:pid, p_round:net.round, p_n:w.n+1, p_hold:w.hold.map(h=>h ? 1 : 0).join('') }));
+  if(!net) return;
+  setLink(true); me.busy = false;
+  if(a.error==='weg') { lost(); return; }
+  if(a.error) e = errText(a.error); else take(a);
+ } catch(x) { e = 'Keine Verbindung. Bitte noch einmal tippen.'; }
+ me.busy = false; me.err = e;
+ if(active===me) paintDice();
 }
-function paintDice(p, moved) {
- const w = state.roll, last = w && w.n===3;
- $('modalSub').textContent = w ? 'Wurf '+w.n+' von 3' : 'Drei Würfe, dann ein Feld wählen';
- $('dice').innerHTML = (w ? w.dice : [1,2,3,4,5]).map((d,i)=>`<button type="button" data-die="${i}" class="${moved && moved[i] ? 'rolling' : ''}" aria-pressed="${!!(w && w.hold[i] && !last)}" aria-label="Würfel ${i+1}: ${d}" ${w && !last ? '' : 'disabled'} style="${last ? 'opacity:1' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x=".6" y=".6" width="22.8" height="22.8" rx="5"/>${PIPS[d].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2"/>`).join('')}</svg></button>`).join('');
+// Neuer Stand vom Server: offenes Würfelfenster nachziehen
+function followDice() {
+ if(!active || active.type!=='dice') return;
+ const pid = rollerId(), w = state.roll;
+ if(pid!==active.pid) { if(pid) openDice(); else closeModal(); return; }
+ const news = w && w.r!==active.r; active.r = w && w.r;
+ paintDice(news ? readThrow(w.r.split('/').pop()).hold.map(h=>!h) : null);
+}
+function holdDie(i) {
+ const w = state.roll, p = w && state.players.find(x=>x.id===w.pid);
+ if(!p || !mine(p) || w.n>=3 || active.busy) return;
+ w.hold[i] = !w.hold[i]; save(); paintDice(); $('dice').children[i].focus();
+ if(shared() && live && chan) chan.send({ type:'broadcast', event:'halten', payload:{ p:w.pid, r:w.r, h:w.hold.map(h=>h ? 1 : 0).join('') } }).catch(()=>{});
+}
+// Mitspieler lässt Würfel liegen: nur Anzeige, gezählt wird, was der Server würfelt
+function seeHold(m) {
+ const w = state.roll, p = w && state.players.find(x=>x.id===w.pid);
+ if(!m || !p || mine(p) || m.p!==w.pid || m.r!==w.r || !/^[01]{5}$/.test(m.h)) return;
+ w.hold = [...m.h].map(h=>h==='1'); paintLive(); if(active && active.type==='dice') paintDice();
+}
+// Kopfzeile in der gemeinsamen Partie: wer würfelt gerade, mit welchen Würfeln
+let liveShown = '';
+function paintLive() {
+ const p = shared() && appDice() && !allDone() && state.players.find(x=>x.id===rollerId()), w = state.roll, b = $('liveDice');
+ $('headTxt').hidden = !!p; b.hidden = !p;
+ if(!p) { liveShown = ''; return; }
+ const key = p.id+w?.r, moved = w && liveShown && key!==liveShown ? readThrow(w.r.split('/').pop()).hold : null; liveShown = key;
+ b.innerHTML = `<small><b>${esc(nm(p))}</b><em>${w ? 'Wurf '+w.n+'/3' : say(p,'ist dran','bist dran')}</em></small><span class="${w ? '' : 'none'}">` +
+  (w ? w.dice : [1,2,3,4,5]).map((d,i)=>`<i class="${w && w.hold[i] && w.n<3 ? 'on ' : ''}${moved && !moved[i] ? 'rolling' : ''}">${face(d)}</i>`).join('') + '</span>';
+ b.setAttribute('aria-label', nm(p)+(w ? `, Wurf ${w.n} von 3: ${w.dice.join(', ')}` : say(p,' ist dran',' bist dran'))+'. Würfel groß zeigen');
+ if(p.color) b.dataset.farbe = p.color; else b.removeAttribute('data-farbe');
+}
+function paintDice(moved) {
+ const p = state.players.find(x=>x.id===active.pid), w = state.roll, me = mine(p), last = w && w.n===3, busy = active.busy, all = w && w.hold.every(Boolean);
+ paintLive();
+ $('modalSub').textContent = w ? 'Wurf '+w.n+' von 3' : me ? 'Drei Würfe, dann ein Feld wählen' : 'Hat noch nicht gewürfelt';
+ $('dice').className = 'dice' + (w ? '' : ' none') + (me ? '' : ' watch');
+ $('dice').innerHTML = (w ? w.dice : [1,2,3,4,5]).map((d,i)=>`<button type="button" data-die="${i}" class="${busy && !(w && w.hold[i]) ? 'spin' : moved && moved[i] ? 'rolling' : ''}" aria-pressed="${!!(w && w.hold[i] && !last)}" aria-label="Würfel ${i+1}: ${d}" ${w && !last && me && !busy ? '' : 'disabled'}>${face(d)}</button>`).join('');
  const extra = w && w.dice.every(d=>d===w.dice[0]) && score(p,'kniff')===50 && p.extraKniff<9;
- $('diceHint').textContent = !w ? '' : extra ? 'Noch ein Kniff! 50 Punkte kommen im Zusatz dazu.' : last ? 'Jetzt ein Feld wählen' : w.hold.every(Boolean) ? 'Alle gehalten, wähle ein Feld' : 'Würfel antippen, um sie liegen zu lassen';
- const a = $('modalAction'); a.textContent = w ? 'Nochmal würfeln' : 'Würfeln'; a.hidden = !!last; a.disabled = !!(w && w.hold.every(Boolean));
+ $('diceHint').textContent = active.err ? active.err : busy ? 'Würfel rollen …' : !w ? '' : extra ? 'Noch ein Kniff! 50 Punkte kommen im Zusatz dazu.' : !me ? (last ? p.name+' wählt jetzt ein Feld' : 'Das brächte der Wurf gerade') : last ? 'Jetzt ein Feld wählen' : all ? 'Alle gehalten, wähle ein Feld' : 'Würfel antippen, um sie liegen zu lassen';
+ const a = $('modalAction'); a.textContent = w ? 'Nochmal würfeln' : 'Würfeln'; a.hidden = !me || !!last; a.disabled = !!(busy || all);
  if(!w) { $('fits').innerHTML = ''; return; }
  const open = CATS.filter(c=>score(p,c.id)===null).map(c=>({c, v:rollPoints(c,w.dice,p)}));
  const best = Math.max(...open.map(o=>o.v));
- $('fits').innerHTML = open.map(({c,v})=>`<button type="button" data-fit="${c.id}|${v}" class="${v===0?'nil':v===best?'best':''}" aria-label="${c.name}: ${v ? v+' Punkte eintragen' : 'streichen'}"><span>${c.short||c.name}</span><strong>${v||'–'}</strong></button>`).join('');
+ $('fits').innerHTML = open.map(({c,v})=>`<button type="button" data-fit="${c.id}|${v}" class="${v===0?'nil':v===best?'best':''}" ${me && !busy ? '' : 'disabled'} aria-label="${c.name}: ${v ? v+' Punkte'+(me ? ' eintragen' : '') : me ? 'streichen' : 'nichts'}"><span>${c.short||c.name}</span><strong>${v||'–'}</strong></button>`).join('');
 }
 function takeFit(cid, v) {
  const p = state.players.find(x=>x.id===active.pid), w = state.roll;
@@ -1405,7 +1536,7 @@ function setDice(v) {
 }
 
 /* Ergebnis am Ende: Podest, teilen, Zettel ansehen oder Revanche */
-const ranking = () => present().map(p=>({ name:p.name, color:p.color, total:total(p) })).sort((a,b)=>b.total-a.total);
+const ranking = () => present().map(p=>({ name:p.name, color:p.color, turns:p.turns, total:total(p) })).sort((a,b)=>b.total-a.total);
 function winTitle(P, say2) { // say2: „Du gewinnst“ statt des Namens
  const W = P.filter(p=>p.total===P[0].total);
  return P.length===1 ? 'Geschafft!' : W.length>1 ? 'Unentschieden!' : say2 || W[0].name+' gewinnt!';
@@ -1419,12 +1550,81 @@ function openResult() {
  openModal({
   cls:'win', title: winTitle(P, isMe(first) && 'Du gewinnst!'),
   sub: [winSub(P), gameDate() && 'Partie vom '+gameDate(), !host && !net.over && (state.players.find(p=>p.id===net.host) || {name:'Der Eröffner'}).name+' kann eine Revanche starten'].filter(Boolean).join(' · '),
-  html: stage(P, true) + '<button type="button" class="btn secondary sharebtn" id="shareResult">Ergebnis teilen</button>',
+  html: stage(P, true) + '<div class="toolbar after">' + (P.some(p=>p.turns.length) ? STATBTN : '') + '<button type="button" class="btn secondary sharebtn" id="shareResult">Ergebnis teilen</button></div>',
   cancel: 'Zettel ansehen',
   action: host && !(net && net.over) ? {label:'Revanche', run:()=>startNew('Revanche! Neues Spiel gestartet')} : null,
   focus: host ? 'modalAction' : 'cancelModal'
  });
  $('shareResult').onclick = openShare;
+ if($('showStats')) $('showStats').onclick = ()=>openStats(P, openResult);
+}
+
+/* ---------- Würfel-Statistik: P = [{ name, color, turns }] ----------
+   Glück: Jeder Wurf wird mit allen Würfen verglichen, die mit denselben liegen gelassenen Würfeln möglich gewesen wären.
+   Gezählt wird das beste freie Feld. Im Mittel kommt dabei 0 heraus, egal wie geschickt jemand spielt. */
+const STATBTN = '<button type="button" class="btn secondary sharebtn" id="showStats">Würfel-Statistik</button>';
+const FACT = [1,1,2,6,24,120], multi = {};
+// Alle Ergebnisse von k Würfeln ohne Reihenfolge, w = Wahrscheinlichkeit
+function results(k) {
+ if(multi[k]) return multi[k];
+ const out = [], go = (d, from) => {
+  if(d.length===k) { let w = FACT[k]/6**k; [1,2,3,4,5,6].forEach(f=>{ w /= FACT[d.filter(x=>x===f).length]; }); out.push({d, w}); return; }
+  for(let f=from; f<=6; f++) go(d.concat(f), f);
+ };
+ go([], 1); return multi[k] = out;
+}
+const worth = {}; // Punkte je Wurf und Feld ohne Joker, einmal gerechnet
+function bestFit(dice, p) {
+ const five = dice.every(d=>d===dice[0]), open = CATS.filter(c=>score(p,c.id)===null);
+ if(five) return Math.max(0, ...open.map(c=>rollPoints(c,dice,p))) + (score(p,'kniff')===50 ? 50 : 0);
+ const k = dice.slice().sort().join(''), v = worth[k] = worth[k] || Object.fromEntries(CATS.map(c=>[c.id, rollPoints(c,dice,{scores:{}})]));
+ return Math.max(0, ...open.map(c=>v[c.id]));
+}
+function diceStats(P) {
+ const all = [0,0,0,0,0,0,0], moments = [];
+ const per = P.map(p=>{
+  const n = [0,0,0,0,0,0,0], s = { p, turns:p.turns.length, luck:0, throws:0, first:0, kniffs:0, nil:0, n }, q = {scores:{}};
+  p.turns.forEach(t=>{
+   const [cid, r] = t.split(':'), T = r.split('/').map(readThrow), end = T[T.length-1].dice;
+   const c = CATS.find(c=>c.id===cid), pts = rollPoints(c, end, q);
+   T.forEach(({dice, hold}, i)=>{
+    const kept = dice.filter((_,j)=>hold[j]);
+    dice.forEach((d,j)=>{ if(!hold[j]) { n[d]++; all[d]++; } });
+    const luck = bestFit(dice, q) - results(5-kept.length).reduce((m,x)=>m+x.w*bestFit(kept.concat(x.d), q), 0);
+    s.throws++; s.luck += luck; moments.push({ p, luck, dice, hold, i:i+1 });
+   });
+   if(T.length===1) s.first++;
+   if(end.every(d=>d===end[0])) s.kniffs++;
+   if(!pts) s.nil++;
+   q.scores[cid] = pts;
+  });
+  s.sum = n.reduce((a,b)=>a+b,0); s.mean = s.sum ? n.reduce((a,b,i)=>a+b*i,0)/s.sum : 0;
+  return s;
+ });
+ moments.sort((a,b)=>b.luck-a.luck);
+ return { per, all, sum:all.reduce((a,b)=>a+b,0), best:moments[0], worst:moments[moments.length-1] };
+}
+const signed = v => { const n = Math.round(v); return n>0 ? '+'+n : n<0 ? '−'+(-n) : '±0'; };
+const pattern = d => { // was der Wurf zeigt
+ const c = ['kniff','largeStraight','fourKind','fullHouse','smallStraight','threeKind'].find(id=>rollPoints(CATS.find(c=>c.id===id), d, {scores:{}}));
+ return c ? CATS.find(x=>x.id===c).name : d.reduce((a,b)=>a+b,0)+' Augen';
+};
+function openStats(P, back) {
+ const S = diceStats(P.filter(p=>p.turns.length)), Q = S.per, short = Q.length>2 ? shortNames(Q.map(s=>s.p)) : Q.map(s=>s.p.name), exp = S.sum/6, top = Math.max(...S.all, exp), many = Q.length>3; // ab vier Spielern steht die Bezeichnung über den Werten
+ const row = (label, fn, best) => { const v = Q.map(fn), b = best && Q.length>1 && new Set(v.map(x=>x[0])).size>1 ? Math.max(...v.map(x=>x[0])) : NaN;
+  return `<tr><th scope="row"${many ? ` colspan="${Q.length}"` : ''}>${label}</th>${many ? '</tr><tr>' : ''}${v.map(([n,t])=>`<td class="${n===b ? 'top' : ''}">${t ?? nf(n)}</td>`).join('')}</tr>`; };
+ const moment = (title, m) => `<div class="moment"><div><b>${title}</b><small>${esc(m.p.name)}, ${m.i}. Wurf: ${pattern(m.dice)}</small></div><span class="mini"${tint(m.p)} role="img" aria-label="${m.dice.join(', ')}">${m.dice.map((d,i)=>`<i class="${m.hold[i] ? '' : 'on'}">${face(d)}</i>`).join('')}</span><strong>${signed(m.luck)}</strong></div>`;
+ openModal({ title:'Würfel-Statistik', sub:`${nf(S.sum)} Würfel in ${nf(Q.reduce((a,s)=>a+s.throws,0))} Würfen`, cancel:'Zurück', onCancel:back,
+  html:'<div class="lb">Glück und Pech</div>' + moment('Glückswurf', S.best) + moment('Pechwurf', S.worst) +
+   `<div class="tablewrap"><table class="stats dicetab${many ? ' many' : ''}"><thead><tr>${many ? '' : '<td></td>'}${Q.map((s,i)=>`<th scope="col" title="${esc(s.p.name)}">${s.p.color ? `<i class="pc"${tint(s.p)}></i>` : ''}${esc(short[i])}</th>`).join('')}</tr></thead><tbody>` +
+   row('Glück in Punkten', s=>[Math.round(s.luck), signed(s.luck)], true) +
+   row('Würfe', s=>[s.throws]) +
+   row('Augen im Schnitt', s=>[s.mean, s.mean.toLocaleString('de-DE',{minimumFractionDigits:2, maximumFractionDigits:2})]) +
+   row('Häufigste Zahl', s=>{ const m = Math.max(...s.n); return [0, s.n.map((x,i)=>x===m ? i : 0).filter(Boolean).slice(0,2).join('/')]; }) +
+   row('Nach Wurf 1 fertig', s=>[s.first]) + row('Kniffs', s=>[s.kniffs], true) + row('Gestrichen', s=>[s.nil]) + '</tbody></table></div>' +
+   `<div class="lb">Wie oft fiel welche Zahl?</div><div class="pips" style="--exp:${(exp/top*100).toFixed(1)}%">${[1,2,3,4,5,6].map(f=>`<div role="img" aria-label="${f}: ${S.all[f]} mal"><small>${S.all[f]}</small><span><i style="height:${(S.all[f]/top*100).toFixed(1)}%"></i></span>${face(f)}</div>`).join('')}</div>` +
+   `<p class="note">Die Linie zeigt den Durchschnitt: Jede Zahl ist bei jedem Wurf gleich wahrscheinlich, kleine Abweichungen gehören zum Zufall. „Glück“ vergleicht jeden Wurf mit allen, die möglich gewesen wären: Wie viele Punkte mehr oder weniger waren im besten freien Feld drin?</p>` });
+ active = {type:'stats'}; $('cancelModal').focus({preventScroll:true});
 }
 
 /* ---------- Ergebnis teilen: Text oder Bild, beim Bild frei wählbar, was drauf ist ---------- */
@@ -1593,8 +1793,8 @@ $('modalContent').addEventListener('click', e=>{
  const b = e.target.closest('[data-choice]');
  if(b && active.type==='score') { setScore(Number(b.dataset.choice)); return; }
  if(active.type==='dice') {
-  const d = e.target.closest('[data-die]'), f = e.target.closest('[data-fit]'), w = state.roll;
-  if(d && w && w.n<3) { const i = +d.dataset.die; w.hold[i] = !w.hold[i]; save(); paintDice(state.players.find(x=>x.id===active.pid)); $('dice').children[i].focus(); }
+  const d = e.target.closest('[data-die]'), f = e.target.closest('[data-fit]');
+  if(d) holdDie(+d.dataset.die);
   if(f) { const [cid,v] = f.dataset.fit.split('|'); takeFit(cid, Number(v)); }
   return;
  }
@@ -1647,7 +1847,7 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape' && $('modalBackdro
  m.addEventListener('click', e=>{ if(swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
 })();
 
-$('diceBtn').onclick = openDice;
+$('diceBtn').onclick = $('liveDice').onclick = openDice;
 $('nowMain').onclick = ()=> allDone() ? openResult() : openDice();
 $('nowOrder').onclick = $('orderBtn').onclick = openOrder;
 $('tiles').addEventListener('click', e=>{ const b = e.target.closest('[data-player]'); if(b) openPlayer(b.dataset.player); });
@@ -1772,7 +1972,7 @@ async function call(fn, args) {
 const auth = more => ({ p_game:net.id, p_key:net.key, ...more });
 const sig = p => JSON.stringify([CATS.map(c=>score(p,c.id)), p.extraKniff]);
 const fromServer = (P, at) => normalize({ version:1, createdAt:new Date(at || Date.now()).toISOString(), finished:false,
- players:P.map(p=>({ id:p.id, name:p.name, color:p.color, scores:p.scores, extraKniff:p.extra })) });
+ players:P.map(p=>({ id:p.id, name:p.name, color:p.color, scores:p.scores, turns:p.turns, extraKniff:p.extra })) });
 function keepNet() { try { if(net) localStorage.setItem(NET, JSON.stringify(net)); else localStorage.removeItem(NET); } catch(e) {} }
 function setLink(on) { if(link===on) return; link = on; if(playing()) render(); paintNet(); }
 
@@ -1786,9 +1986,9 @@ function take(s) {
   if(x) recordGame(x.createdAt, x.players, x.players.every(done));
  }
  const info = {}, fresh = [];
- s.players.forEach(p=>{ info[p.id] = { away:!!p.away, guest:!!p.guest }; });
+ s.players.forEach(p=>{ info[p.id] = { away:!!p.away, guest:!!p.guest, roll:isRoll(p.roll) ? p.roll : '' }; });
  const meta = { code:s.code, channel:s.channel, host:s.host, status:s.status, round:s.round, rev:s.rev, info, mates:s.players.map(p=>({ id:p.id, name:String(p.name), color:okColor(p.color) })),
-  plus:'dice' in s, dice:s.dice }; // plus = Datenbank kennt Farben und Würfel (Migration 20261229190000)
+  plus:'dice' in s, rolls:'turns' in s.players[0], dice:s.dice }; // Datenbank kennt Farben und Würfelart (Migration 20261229190000) bzw. würfelt selbst (20261229210000)
  if(s.status!=='running') { Object.assign(net, meta); keepNet(); render(); paintNet(); return; }
  const x = fromServer(s.players, s.started);
  if(!x) return;
@@ -1799,17 +1999,18 @@ function take(s) {
   if(!o || !before) return;
   if(p.id===net.me || (s.host===net.me && info[p.id].guest)) {
    const now = sig(o);
-   if(now!==before.base || (sent[p.id] && sent[p.id]!==now)) { p.scores = o.scores; p.extraKniff = o.extraKniff; }
+   if(now!==before.base || (sent[p.id] && sent[p.id]!==now)) { p.scores = o.scores; p.extraKniff = o.extraKniff; p.turns = o.turns; info[p.id].roll = before.roll || ''; }
   } else if(sig(o)!==base) CATS.forEach(c=>{ if(score(o,c.id)!==score(p,c.id)) fresh.push([p.id,c.id]); });
  });
  // Eigene Spalte links, die Reihenfolge im Kreis bleibt für alle gleich
  const i = x.players.findIndex(p=>p.id===net.me);
  x.players = x.players.slice(i).concat(x.players.slice(0,i));
  Object.assign(net, meta);
- state = x; save(); recordGame();
+ state = x; turnRoll(); save(); recordGame();
  if(!same) { undoSnap = null; closeModal(); window.scrollTo({top:0}); toast(again ? 'Neue Runde' : 'Das Spiel beginnt'); }
  render(); paintNet();
  fresh.forEach(([p,c])=>flash(p, c, 'fresh'));
+ followDice();
  if(same && !wasDone && allDone() && !$('modalBackdrop').classList.contains('open')) openResult();
 }
 
@@ -1875,6 +2076,7 @@ async function connect() {
   if(!net || net.id!==id || net.over || chan) return;
   rt = rt || window.supabase.createClient(API.url, API.key, { auth:{ persistSession:false, autoRefreshToken:false, detectSessionInUrl:false } });
   chan = rt.channel('quickniff:'+net.channel).on('broadcast', {event:'neu'}, m=>{ if(net && !(m.payload && m.payload.rev<=net.rev)) pull(); })
+   .on('broadcast', {event:'halten'}, m=>seeHold(m.payload))
    .subscribe(s=>{ live = s==='SUBSCRIBED'; if(live) pull(); tick(); });
  } catch(e) {}
 }
@@ -1994,7 +2196,7 @@ function paintNet() {
  const html = (can ? `<div class="host"><div class="qr" id="qr" role="img" aria-label="QR-Code zum Mitspielen"></div><div><small>Code</small><strong>${esc(net.code)}</strong><button type="button" class="btn secondary" data-net="share">Link teilen</button></div></div>` : '') +
   `<div class="lb">Mitspieler</div><ul class="mates">${M.map(m=>`<li>${!net.plus ? '' : m.id===net.me || (host && net.info[m.id].guest) ? `<button type="button" class="paint" data-net="color" data-id="${esc(m.id)}" aria-label="Farbe für ${esc(m.name)}"><span class="dot ${m.color ? '' : 'no'}"${tint(m)}></span></button>` : m.color ? `<i class="pc" style="margin:0 13px 0 7px"${tint(m)}></i>` : ''}<div class="g"><b>${esc(m.name)}</b><small>${esc(why(m))}</small></div>${host && m.id!==net.me && !net.info[m.id].away ? `<button type="button" data-net="kick" data-id="${esc(m.id)}" aria-label="${esc(m.name)} entfernen">${CROSS}</button>` : ''}</li>`).join('')}</ul>` +
   (host && can && M.length<6 ? '<button type="button" class="btn secondary wide" data-net="guest">Mitspieler ohne Gerät</button>' : '') +
-  (!net.plus ? '' : '<div class="lb">Würfel</div>' + (host ? diceSeg('data-net="dice" data-id="', net.dice) : `<p class="note" style="margin-top:0">${net.dice==='app' ? 'Digital: Jeder würfelt am eigenen Gerät.' : 'Gewürfelt wird mit echten Würfeln.'}</p>`)) +
+  (!net.plus ? '' : '<div class="lb">Würfel</div>' + (host ? diceSeg('data-net="dice" data-id="', net.dice) : `<p class="note" style="margin-top:0">${net.dice==='app' ? 'Digital: Jeder würfelt am eigenen Gerät'+(net.rolls ? ', alle sehen zu.' : '.') : 'Gewürfelt wird mit echten Würfeln.'}</p>`)) +
   (open ? '' : '<button type="button" class="btn danger wide" data-net="leave">Spiel verlassen</button>');
  if(active.html===html) return; // nichts neu: Fokus und Scrollstand behalten
  active.html = html; box.innerHTML = html;
@@ -2030,12 +2232,14 @@ async function netAction(what, id) {
  if(what==='guest') {
   openModal({ title:'Mitspieler ohne Gerät', sub:'Du trägst die Punkte ein.', html:nameForm(''), onCancel:openNet,
    action:{label:'Hinzufügen', run:async ()=>{ const v = readName(); if(!v) return; $('modalAction').disabled = true; await lead('add', {name:v}); if(net) openNet(); }} });
+  active = {type:'guest'}; // nicht mehr das Fenster der Partie: sonst schickt Enter das Beitreten-Formular ab
  }
  if(what==='kick') {
   const m = net.mates.find(x=>x.id===id); if(!m) return;
   if(net.status==='open') { lead('remove', {id}); return; }
   openModal({ title:m.name+' entfernen?', sub:'Die Spalte bleibt stehen, zählt aber nicht mehr mit.', onCancel:openNet,
    action:{label:'Entfernen', cls:'danger', run:async ()=>{ $('modalAction').disabled = true; await lead('remove', {id}); if(net) openNet(); }} });
+  active = {type:'kick'};
  }
 }
 function leave() {
