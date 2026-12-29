@@ -12,7 +12,7 @@ Der schnelle digitale Kniff-Block für 1–6 Spieler, direkt im Browser.
 - **Würfel in der App:** bis zu drei Würfe mit kryptografischem Zufall, Würfel liegen lassen, die App zeigt die Punkte je freiem Feld; weiterer Kniff bringt +50 und zählt als Joker
 - **Bestenliste:** abgeschlossene Spiele werden gemerkt (Siege, Rekord, Schnitt, letzte Spiele), einzelne Spiele löschbar
 - **Am Zug:** Punkt markiert, wer dran ist
-- **Spielende:** Siegerpodest mit Krone und Konfetti; Ergebnis teilen als Text oder Bild, beim Bild frei wählbar: Podium, Spielblock, Datum
+- **Spielende:** Siegerpodest mit Krone und Konfetti; Ergebnis teilen als Text oder Bild, beim Bild frei wählbar: Kopfzeile, Datum, Podium, Spielblock (kompakt oder mit Zwischensummen)
 - **Reihenfolge:** festlegen, wer startet und wer danach kommt, auch auslosen oder mischen; beim neuen Spiel wird direkt danach gefragt
 - **Kompakt und Details:** Knopf rechts oben, auf jedem Gerät; ohne eigene Wahl Handy kompakt, iPad und Rechner Details. Kompakt passt immer auf einen Bildschirm, Details am Handy zum Scrollen
 - **Akzentfarbe:** neun Farben, Knopf rechts oben, gilt je Gerät
