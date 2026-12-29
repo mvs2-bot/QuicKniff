@@ -16,6 +16,7 @@ Der schnelle digitale Kniff-Block für 1–6 Spieler, direkt im Browser.
 - **Akzentfarbe:** neun Farben, Knopf rechts oben, gilt je Gerät
 - **Details:** Info-Leiste (wer ist dran, Runde, Stand, Felder, Abstand zum Bonus je Spieler), Zwischensummen und getönter Spalte des Spielers, der dran ist; quer stehen oberer und unterer Block nebeneinander
 - **Handy quer:** beide Blöcke nebeneinander, der ganze Zettel passt auf einen Bildschirm
+- **Zusammen spielen:** jeder am eigenen Gerät, ohne Konto. Einer eröffnet, die anderen scannen den QR-Code, öffnen den Link oder tippen den fünfstelligen Code ein (bis zu sechs Spieler, auch Mitspieler ohne Gerät). Jeder füllt nur seine Spalte, die Einträge der anderen erscheinen sofort; ohne Netz geht es weiter, Einträge werden nachgeschickt. Danach Revanche, fertige Partien landen auf allen Geräten in der Bestenliste. Die eigene Partie auf dem Gerät bleibt daneben unberührt
 - **Sichern:** Spielstand bleibt im Local Storage; Export und Import als JSON-Datei
 - **Hell/Dunkel-Modus:** gemeinsame Einstellung mit dem Dashboard (`overall-theme`)
 - **PWA:** installierbar (Icons für iPhone und Android) und offline nutzbar; beim ersten Besuch ein Hinweis zum Installieren (Testen mit `?install=1`)
@@ -24,8 +25,18 @@ Der schnelle digitale Kniff-Block für 1–6 Spieler, direkt im Browser.
 
 - `index.html`: die komplette App (HTML, CSS, JS)
 - `sw.js`: Service Worker; bei neuen oder umbenannten Dateien die Cache-Version erhöhen
+- `shared/qrcode.js`: QR-Code für den Warteraum ([qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4, MIT), wird erst dort geladen
+- `datenbank/`: Tabellen und Funktionen für gemeinsame Partien, `./datenbank/test.sh` prüft sie lokal
+- `.github/workflows/datenbank-wach.yml`: tägliche Probepartie, weil Supabase ungenutzte Gratis-Projekte pausiert
 - `/shared/ios-nav.js`: gemeinsame Navigation, zentral aus dem Repo `mvs2-bot.github.io` geladen
 - `icon.svg`, `icon-maskable.svg`, `icons/`: App-Icon im gemeinsamen Stil (Akzent Ziegelrot `#a63a32`)
+
+## Daten beim gemeinsamen Spielen
+
+Supabase-Projekt „ohne-login“, völlig getrennt von der Datenbank der Apps mit Login: diese Seite kennt deren Adresse nicht.
+
+Nur wer „Zusammen“ nutzt, sendet etwas: Vorname, Punkte und Reihenfolge liegen dann auf dem Server und werden spätestens rund 24 Stunden
+nach dem letzten Eintrag gelöscht (nicht gestartete Spiele nach 2 Stunden). Kein Konto, kein Standort. Wer den Code kennt, kann mitspielen, solange noch nichts eingetragen ist.
 
 Teil des Dashboards [mvs2-bot.github.io](https://mvs2-bot.github.io/).
 

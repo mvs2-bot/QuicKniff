@@ -1,0 +1,27 @@
+name: Datenbank wach halten
+
+# Supabase pausiert kostenlose Projekte nach etwa einer Woche mit wenig Nutzung. Dieser Job spielt täglich eine kurze
+# Probepartie und löscht sie wieder. Schlägt er fehl, funktioniert „Zusammen spielen“ gerade nicht.
+# Adresse und öffentlicher Schlüssel stehen in index.html (Zeile „const API“).
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['datenbank/**', '.github/workflows/datenbank-wach.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node datenbank/live.mjs

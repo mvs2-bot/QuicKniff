@@ -1,7 +1,7 @@
 # CLAUDE.md – QuicKniff
 
 Digitaler Kniff-Block (Würfelspiel-Punkteblock) für 1–6 Spieler unter `/QuicKniff/` auf GitHub Pages, zusätzlich als Android-App (TWA, `android/`, `.well-known/assetlinks.json` im Dashboard-Repo).
-Kein Build, kein npm, kein Login: reines HTML/CSS/JS, Spielstand im `localStorage`.
+Kein Build, kein npm, kein Login: reines HTML/CSS/JS, Spielstand im `localStorage`. Nur „Zusammen spielen“ nutzt Supabase (ohne Konto).
 Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `README.md`.
 
 ## Arbeitsweise
@@ -10,12 +10,16 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 - Vor dem Push selbst prüfen: JS-Syntax (`node --check`, Inline-Skripte), IDs/Referenzen, Hell + Dunkel, alle drei Anzeigearten.
 - **Bei Änderungen an gecachten Dateien die Version in `sw.js` hochzählen** (Konstante `CACHE = 'quickniff-vN'`, neue Datei in `ASSETS`).
 - Bei Änderung an Architektur oder Dateistruktur diese Datei im selben Commit anpassen (max. 150 Zeilen).
-- Keine Secrets. Keine Schlüssel oder privaten Daten im Repo.
+- Hängt Code von einer noch nicht eingespielten Migration ab: erst nach Stefans „eingespielt“ pushen.
+- Keine Secrets. Nur URL + öffentlicher Publishable Key im Code; niemals `service_role`/secret Key.
 
 ## Dateien
 | Datei | Inhalt |
 | --- | --- |
 | `index.html` | komplette App: CSS (`<style>`), Markup, Spiellogik |
+| `shared/qrcode.js` | QR-Code (qrcode-generator 2.0.4, MIT, verkleinert), lädt erst im Warteraum |
+| `datenbank/` | SQL für das Supabase-Projekt „ohne-login“, `test.sh` + `test/` (Nachbau und Prüfungen), `live.mjs` (Probepartie gegen die echte Datenbank) |
+| `.github/workflows/datenbank-wach.yml` | täglich eine Probepartie: hält das Gratis-Projekt „ohne-login“ wach und meldet Ausfälle |
 | `sw.js` | Service Worker (Offline) |
 | `android/` | Android-App-Projekt (TWA) – nur bei App-Änderungen anfassen |
 | `/shared/ios-nav.js` | zentral aus `mvs2-bot.github.io/shared/` geladen (keine Kopie mehr, im SW-Cache); nur dort ändern |
@@ -28,6 +32,14 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 - Ansicht `<html data-ansicht="kompakt|detail">` (`quickniff-ansicht`, ohne Wahl nach Größe) und Akzent `<html data-farbe>` (`quickniff-farbe`, Liste `COLORS`, Werte `[data-farbe="…"]` hell + dunkel): beide setzt auch das Skript im `<head>`. CSS trennt Größe (Media Queries) und Ansicht (`[data-ansicht="detail"]`).
 - Bestenliste in `localStorage['quickniff-history-v1']` (max. 200 Spiele, immer durch `normalizeHistory()` lesen), Eintrag über `recordGame()`; auch in Export/Import enthalten.
 - Der Block soll ohne Scrollen in eine Bildschirmhöhe passen (Regeln `max-height: 700px` und Querformat); Zellen deshalb 38 px hoch, die ganze Zeilenbreite ist Trefferfläche.
+
+## Zusammen spielen (Abschnitt „Zusammen spielen“ am Ende von `index.html`)
+- **Supabase-Projekt „ohne-login“, nie „core“** (Stefan, 29.12.2026: „core“ ist für Apps mit Login, „ohne-login“ für Apps ohne Konto, vielleicht später weitere). Alles hier trägt das Präfix `quickniff_`. Schema in `datenbank/<YYYYMMDDHHMMSS>_<name>.sql` (eingespielte Dateien nie ändern, neue anlegen), Prüfung `./datenbank/test.sh` (nicht als root). Tabellen ohne jeden Direktzugriff, nur die Funktionen `quickniff_create/join/state/set/host/rename/leave`. Aufruf per `fetch` (`call()`), Fehler als `{ error }` → `NET_ERR`.
+- `net` = gemeinsame Partie (`localStorage['quickniff-zusammen-v1']`, enthält den geheimen Geräteschlüssel, nie anzeigen, loggen oder exportieren). Läuft sie (`playing()`), zeigt `state` ihren Zettel; die eigene Partie bleibt unverändert unter `quickniff-state-v1` und kommt mit `dropNet()` zurück.
+- Schreiben nur über `mine(p)` (eigene Spalte, beim Eröffner auch Mitspieler ohne Gerät), immer die ganze Spalte. `info[id].base` = Stand laut Server; Abweichung = noch nicht übertragen, `sync()` schickt nach. `take()` übernimmt Serverstand, ohne Eigenes zu überschreiben.
+- Live-Kanal (supabase-js 2.45.4 mit SRI, lädt erst bei Bedarf) meldet nur „neuer Stand“; ohne ihn fragt `tick()` alle 3–5 s nach. Namen anderer immer durch `esc()`.
+- Wer ging (`gone()`), bleibt blass stehen, zählt aber nicht mehr: für Zugfolge, Ergebnis und Bestenliste `present()` statt `state.players` nehmen.
+- Links: `#spiel=<CODE>`. Kein Hinweis-Toast für Einträge anderer (verdeckt die Summenzeile), das Feld leuchtet kurz auf.
 
 ## Design
 - Apple-Designsprache wie das mvs2-Dashboard: Systemschrift, Karten auf Grau, Linien-Symbole statt Emojis, Theme in `localStorage['overall-theme']`.
