@@ -21,6 +21,8 @@ create function pg_temp.me(p text) returns uuid language sql as $$ select (v->>'
 create function pg_temp.key(p text) returns text language sql as $$ select v->>'key' from t where k = p $$;
 create function pg_temp.denied(q text) returns boolean language plpgsql as $$
 begin execute q; return false; exception when insufficient_privilege then return true; end $$;
+-- Der Grundschutz sperrt neue Funktionen, auch diese Helfer: für den Test freigeben
+do $$ begin execute format('grant execute on all functions in schema %I to public', pg_my_temp_schema()::regnamespace); end $$;
 
 select set_config('request.headers', '{"cf-connecting-ip":"203.0.113.1"}', false);
 select pg_temp.login(null);
