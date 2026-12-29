@@ -53,6 +53,7 @@
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --hdr: 57px;
   --gap: 12px;
+  --gold: #f5b82e; --silver: #c3c9d2; --bronze: #dd9a66;
 }
 [data-theme="dark"] {
   color-scheme: dark; --bg: #000; --card: #1c1c1e; --well: #2c2c2e; --hover: #3a3a3c; --line: #38383a; --sep: rgba(84, 84, 88, .55); --vsep: rgba(84, 84, 88, .3);
@@ -236,6 +237,23 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
 .colors .dot { width: 32px; height: 32px; }
 .colors [aria-pressed="true"] { background: var(--p1-soft); box-shadow: inset 0 0 0 2px var(--p1); font-weight: 600; }
 
+/* Spielerfarben: data-farbe an einer Spalte, Karte oder Zeile tauscht dort --p1; Streifen im Spaltenkopf */
+.c.hd[data-farbe] { box-shadow: inset 0 -3px 0 var(--p1); }
+.pc { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 50%; background: var(--p1); flex: none; }
+.swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.swatches button { position: relative; min-height: 44px; border: 0; border-radius: 12px; background: var(--well); display: grid; place-items: center; padding: 0; color: var(--mute); }
+.swatches .dot { width: 24px; height: 24px; }
+.swatches .dot.no, .paint .dot.no { background: none; border: 2px dashed var(--mute); }
+.swatches [aria-pressed="true"] { background: var(--p1-soft); box-shadow: inset 0 0 0 2px var(--p1); }
+.swatches button:disabled { opacity: .28; cursor: default; }
+
+/* Umschalter mit zwei Möglichkeiten (Würfel, Text/Bild) */
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--well); }
+.modal-sub[hidden] + #modalContent > .seg { margin-top: 12px; }
+.seg button { min-height: 44px; border: 0; border-radius: 11px; background: none; color: var(--text); font-size: 15px; font-weight: 600; }
+.seg [aria-pressed="true"] { background: var(--card); color: var(--p1); box-shadow: 0 1px 4px rgba(0, 0, 0, .14); }
+[data-theme="dark"] .seg [aria-pressed="true"] { background: var(--p1-soft); }
+
 /* Reihenfolge festlegen */
 .seats { margin: 0 0 12px; padding: 0; list-style: none; }
 .seats li { display: flex; align-items: center; gap: 6px; min-height: 52px; border-top: 1px solid var(--sep); }
@@ -245,6 +263,15 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
 .seats .st { padding: 0 12px; font-size: 14px; font-weight: 600; color: var(--mute); }
 .seats .st[aria-pressed="true"] { background: var(--p1); color: var(--on-p1); }
 .seats button:disabled { opacity: .35; cursor: default; }
+/* Neues Spiel: Farbe, Name, Start und Platz in einer Zeile */
+.setup li { gap: 4px; }
+.setup .paint { background: none; flex: none; margin-left: -8px; }
+.setup .paint .dot { width: 26px; height: 26px; }
+.setup .nm { flex: 1; min-width: 0; height: 44px; padding: 0 6px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; font-size: 17px; font-weight: 600; text-overflow: ellipsis; }
+.setup .nm:focus { background: var(--well); outline: 2px solid var(--p1); outline-offset: -2px; }
+.setup li.pick { display: block; padding: 4px 0 12px; border-top: 0; }
+.setup .pick .btn { width: 100%; margin-top: 8px; font-size: 15px; font-weight: 600; }
+@media (max-width: 430px) { .setup .down { display: none; } }
 
 /* ===== Unter dem Spielzettel ===== */
 .card-title { margin: 0 0 10px; font-size: 15px; font-weight: 600; color: var(--ink); }
@@ -308,8 +335,50 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
 .podium .place { width: 22px; color: var(--mute); font-weight: 600; }
 .podium .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .podium strong { font-size: 17px; }
-.podium li.win { background: var(--p1); color: var(--on-p1); }
-.podium li.win .place { color: inherit; }
+/* Siegerpodest */
+.modal.win h3 { font-size: 27px; font-weight: 800; letter-spacing: -.025em; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.modal.win .modal-sub { margin-top: 4px; text-align: center; }
+.stage { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.stage .st { flex: 1 1 0; min-width: 0; max-width: 132px; display: flex; flex-direction: column; align-items: center; color: var(--ink); text-align: center; }
+.stage .crown { width: 38px; height: 30px; margin-bottom: 3px; fill: var(--gold); }
+.stage .ava { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--well); color: var(--text); font-size: 18px; font-weight: 700; }
+.stage .pl1 .ava { width: 64px; height: 64px; font-size: 23px; box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--gold); }
+.stage b { max-width: 100%; margin-top: 9px; font-size: 15px; line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stage strong { font-size: 22px; line-height: 1.2; letter-spacing: -.02em; }
+.stage .pl1 strong { font-size: 30px; }
+.stage .step { display: grid; justify-items: center; align-content: start; width: 100%; height: 52px; margin-top: 8px; padding-top: 9px; border-radius: 14px 14px 6px 6px; background: var(--well); }
+.stage .pl2 .step { height: 76px; } .stage .pl1 .step { height: 108px; }
+.stage .st.pl1 .step, .stage .st[data-farbe] .step, .stage .st.pl1 .ava, .stage .st[data-farbe] .ava { background: var(--p1); color: var(--on-p1); }
+.medal { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--bronze); color: #1c1c1e; font-size: 16px; font-weight: 800; box-shadow: 0 0 0 3px rgba(255, 255, 255, .35); }
+.pl1 .medal { background: var(--gold); } .pl2 .medal { background: var(--silver); }
+/* Auftritt: Stufen wachsen von Platz 3 nach 1, dann die Namen, zuletzt Krone und Konfetti */
+.stage.show .step { animation: grow .5s cubic-bezier(.2, .9, .3, 1) backwards; }
+.stage.show .ava, .stage.show b, .stage.show strong { animation: pop .4s cubic-bezier(.2, .9, .3, 1.3) backwards; }
+.stage.show .pl2 .step { animation-delay: .25s; } .stage.show .pl1 .step { animation-delay: .5s; }
+.stage.show .pl3 :is(.ava, b, strong) { animation-delay: .3s; } .stage.show .pl2 :is(.ava, b, strong) { animation-delay: .55s; } .stage.show .pl1 :is(.ava, b, strong) { animation-delay: .8s; }
+.stage.show .crown { animation: crown .55s 1.1s cubic-bezier(.2, .9, .3, 1.4) backwards; }
+@keyframes grow { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
+@keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.8); } }
+@keyframes crown { from { opacity: 0; transform: translateY(-34px) rotate(-24deg); } }
+.confetti { position: absolute; inset: -96px -18px 0; overflow: hidden; pointer-events: none; }
+.confetti i { position: absolute; top: -14px; width: 8px; height: 13px; border-radius: 2px; background: var(--p1); opacity: 0; animation: fall 2.6s linear both; }
+@keyframes fall { 0% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), 400px) rotate(var(--rot)); } }
+
+/* Ergebnis teilen */
+.shot { display: grid; place-items: center; height: min(44vh, 400px); margin: 12px 0; padding: 10px; border-radius: 16px; background: var(--well); }
+.shot img { max-width: 100%; max-height: calc(min(44vh, 400px) - 20px); border-radius: 8px; box-shadow: 0 2px 12px rgba(0, 0, 0, .16); }
+.shot-text { margin: 12px 0 0; padding: 14px; border-radius: 16px; background: var(--well); color: var(--ink); font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tags button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--well); color: var(--mute); font-size: 14px; font-weight: 600; }
+.tags .ic { width: 16px; height: 16px; opacity: 0; margin-left: -6px; }
+.tags [aria-pressed="true"] { background: var(--p1-soft); color: var(--p1); }
+.tags [aria-pressed="true"] .ic { opacity: 1; stroke-width: 2.4; }
+
+/* QR-Code mit der Kamera lesen */
+.scan { position: relative; aspect-ratio: 1; max-height: 56vh; margin: 0 auto; border-radius: 18px; overflow: hidden; background: #000; }
+.scan video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.scan::after { content: ""; position: absolute; inset: 15%; border-radius: 20px; box-shadow: 0 0 0 3px #fff, 0 0 0 999px rgba(0, 0, 0, .35); }
+
 @keyframes up { from { transform: translateY(24px); opacity: .6; } }
 .modal h3 { margin: 0 0 2px; color: var(--ink); font-size: 18px; }
 .modal-sub { color: var(--mute); font-size: 13px; margin-bottom: 14px; }
@@ -364,6 +433,8 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
 .mates .g { flex: 1; min-width: 0; }
 .mates b { display: block; color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mates small { display: block; font-size: 12.5px; color: var(--mute); }
+.mates .paint { margin: 0 -4px 0 -10px; }
+.mates .paint .dot { width: 22px; height: 22px; }
 .mates button { width: 44px; height: 44px; flex: none; margin-right: -10px; border: 0; border-radius: 50%; background: none; color: var(--mute); display: grid; place-items: center; padding: 0; }
 
 /* Würfel in der App */
@@ -423,6 +494,7 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
   .icon-btn:hover { background: var(--hover); }
   .name:not(:disabled):hover { background: var(--well); }
   .cell:not(:disabled):hover { background: var(--well); }
+  .swatches button:not(:disabled):hover, .tags button:hover { filter: brightness(.97); }
   .mates button:hover { background: var(--hover); }
   .btn:hover { filter: brightness(1.06); }
   .install .x:hover { background: var(--hover); }
@@ -460,7 +532,7 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
 [data-ansicht="detail"] .blk:last-child .tr:nth-last-child(3) .c { border-bottom: 1px solid var(--sep); }
 [data-ansicht="detail"] .sheet-card { height: auto; min-height: 0; max-height: none; }
 [data-ansicht="detail"] .sheet { height: auto; grid-template-rows: 44px repeat(6, 42px) 34px 42px 34px repeat(8, 42px) 34px 50px; }
-#modeBtn[aria-pressed="true"] { background: var(--p1); color: var(--on-p1); }
+#modeBtn[aria-pressed="true"], #diceBtn.go { background: var(--p1); color: var(--on-p1); }
 
 /* Quer: oberer und unterer Block nebeneinander */
 @media (orientation: landscape) and (min-width: 560px) {
@@ -527,9 +599,9 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
 }
 @media (min-width: 1600px) and (min-height: 1000px) { .wrap { max-width: 1500px; } }
 /* Spalte am Zug getönt: überall außer kompakt am Handy hoch (dort Punkt vor dem Namen) */
-[data-ansicht="detail"] { --me: color-mix(in srgb, var(--p1) 9%, transparent); --me-dot: color-mix(in srgb, var(--p1) 45%, var(--card)); }
+[data-ansicht="detail"], [data-ansicht="detail"] .c[data-farbe] { --me: color-mix(in srgb, var(--p1) 9%, transparent); --me-dot: color-mix(in srgb, var(--p1) 45%, var(--card)); }
 @media (min-width: 768px), (orientation: landscape) and (min-width: 560px) {
-  :root { --me: color-mix(in srgb, var(--p1) 9%, transparent); --me-dot: color-mix(in srgb, var(--p1) 45%, var(--card)); }
+  :root, .c[data-farbe] { --me: color-mix(in srgb, var(--p1) 9%, transparent); --me-dot: color-mix(in srgb, var(--p1) 45%, var(--card)); }
   .name.turn { background: var(--p1); color: var(--on-p1); height: calc(100% - 6px); }
   .name.turn::before { display: none; }
 }
@@ -556,6 +628,7 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
 .tr.cnt .c { font-size: 14px; color: var(--mute); }
 @media (max-height: 500px) { .tr.sum .c { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
   * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
 </style>
@@ -627,13 +700,14 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
       <button class="btn secondary" id="togetherBtn" type="button">Zusammen spielen</button>
       <button class="btn secondary" id="addPlayer" type="button">Spieler hinzufügen</button>
       <button class="btn secondary" id="orderBtn" type="button">Reihenfolge</button>
+      <button class="btn secondary" id="diceMode" type="button"></button>
     </div>
     <div class="toolbar" style="margin-top:8px; gap:20px">
       <button class="btn ghost" id="exportBtn" type="button">Sichern</button>
       <button class="btn ghost" id="importBtn" type="button">Wiederherstellen</button>
     </div>
     <input id="importFile" type="file" accept="application/json,.json" hidden>
-    <p class="note">Feld antippen, um Punkte einzutragen. Ohne echte Würfel hilft der Würfel oben: bis zu dreimal würfeln, Würfel antippen zum Liegenlassen, dann das Feld wählen. Der markierte Name zeigt, wer dran ist. Namen antippen, um Spieler umzubenennen, zu verschieben oder zu entfernen. Unter „Reihenfolge“ legst du fest, wer startet und wer danach kommt. Fertige Partien landen automatisch in der Bestenliste, „Sichern“ nimmt sie mit. Die Bonus-Zeile zeigt, wie weit ein Spieler über oder unter dem Soll liegt (drei Würfel je Zahl, so reicht es genau für 63). Rechts oben wechselst du zwischen Kompakt und Details und wählst die Akzentfarbe. Mit „Zusammen“ links oben spielt jeder am eigenen Gerät: Einer eröffnet das Spiel, die anderen scannen den QR-Code oder geben den Code ein. Jeder füllt nur seine Spalte und sieht die der anderen. Dafür liegen Vornamen und Punkte höchstens 24 Stunden nach dem letzten Eintrag auf dem Server. Sonst bleibt der Spielstand nur auf diesem Gerät. Der Bildschirm bleibt während des Spiels an.</p>
+    <p class="note">Feld antippen, um Punkte einzutragen. Mit digitalen Würfeln würfelst du über den Würfel oben: bis zu dreimal würfeln, Würfel antippen zum Liegenlassen, dann das Feld wählen. Der markierte Name zeigt, wer dran ist. Namen antippen, um Spieler umzubenennen, einzufärben, zu verschieben oder zu entfernen. Unter „Reihenfolge“ legst du fest, wer startet und wer danach kommt. Fertige Partien landen automatisch in der Bestenliste, „Sichern“ nimmt sie mit. Die Bonus-Zeile zeigt, wie weit ein Spieler über oder unter dem Soll liegt (drei Würfel je Zahl, so reicht es genau für 63). Rechts oben wechselst du zwischen Kompakt und Details und wählst die Akzentfarbe. Mit „Zusammen“ links oben spielt jeder am eigenen Gerät: Einer eröffnet das Spiel, die anderen scannen den QR-Code oder geben den Code ein. Jeder füllt nur seine Spalte und sieht die der anderen. Dafür liegen Vornamen und Punkte höchstens 24 Stunden nach dem letzten Eintrag auf dem Server. Sonst bleibt der Spielstand nur auf diesem Gerät. Der Bildschirm bleibt während des Spiels an.</p>
   </section>
   </div>
 
@@ -686,6 +760,10 @@ const CATS = [
 const EXTRA = {id:'extra',name:'Zusatz-Kniff'};
 
 const STORAGE = 'quickniff-state-v1';
+const COLORS = [['rot','Ziegelrot'],['orange','Orange'],['gold','Gold'],['gruen','Grün'],['petrol','Petrol'],['blau','Blau'],['violett','Violett'],['pink','Pink'],['graphit','Graphit']];
+const okColor = c => COLORS.some(([id])=>id===c) ? c : null;
+const tint = p => p.color ? ` data-farbe="${p.color}"` : ''; // Spielerfarbe, freiwillig
+const DICE = 'quickniff-wuerfel'; // zuletzt gewählt: 'echt' oder 'app'
 
 let state, active = null, lastFocus = null, modalAction = null, modalCancel = null, undoSnap = null;
 let net = null; // gemeinsame Partie auf mehreren Geräten (Abschnitt „Zusammen spielen“)
@@ -722,10 +800,12 @@ function normalize(x) {
   return {
    id,
    name: (p && p.name ? String(p.name).trim().slice(0,24) : '') || 'Spieler '+(i+1),
+   color: okColor(p && p.color),
    scores,
    extraKniff: Math.min(9, Math.max(0, Math.floor(Number(p && (p.extraKniff ?? p.extraKniffel)) || 0)))
   };
  });
+ if(x.dice!=='echt' && x.dice!=='app') delete x.dice; // ältere Partien: Würfel wie bisher erreichbar
  // Wer startet (null = der Erste in der Reihenfolge)
  x.start = x.players.some(p=>p.id===x.start) ? x.start : null;
  // Laufender Wurf (Würfel in der App)
@@ -747,6 +827,7 @@ function normalizeHistory(x) {
   out.push({ id:g.id, players:g.players.slice(0,6).map((p,i)=>({
    name: (p && p.name ? String(p.name).trim().slice(0,24) : '') || 'Spieler '+(i+1),
    total: Math.min(2000, Math.max(0, Math.floor(Number(p && p.total) || 0))),
+   color: okColor(p && p.color),
    kniffs: Math.min(10, Math.max(0, Math.floor(Number(p && p.kniffs) || 0))) })) });
  }
  return out.sort((a,b)=>new Date(b.id)-new Date(a.id)).slice(0,MAX_GAMES);
@@ -759,7 +840,7 @@ function recordGame(id=state.createdAt, players=present(), full=allDone()) {
  const had = history.some(g=>g.id===id);
  if(typeof id!=='string' || isNaN(new Date(id)) || (!had && !full)) return;
  history = history.filter(g=>g.id!==id);
- if(full) history = normalizeHistory([{ id, players:players.map(p=>({ name:p.name, total:total(p), kniffs:score(p,'kniff')===50 ? 1+p.extraKniff : 0 })) }].concat(history));
+ if(full) history = normalizeHistory([{ id, players:players.map(p=>({ name:p.name, color:p.color, total:total(p), kniffs:score(p,'kniff')===50 ? 1+p.extraKniff : 0 })) }].concat(history));
  saveHistory();
 }
 const nf = n => n.toLocaleString('de-DE');
@@ -790,17 +871,26 @@ function openGame(id) {
  const g = history.find(x=>x.id===id); if(!g) return;
  const P = g.players.slice().sort((a,b)=>b.total-a.total);
  openModal({ title:new Date(g.id).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),
-  html:podium(P.map(p=>({name:p.name, total:p.total}))), cancel:'Schließen',
+  html:stage(P), cancel:'Schließen',
   action:{label:'Löschen', cls:'danger', run:()=>{
    const old = history; history = history.filter(x=>x.id!==id); saveHistory(); closeModal(); renderHistory();
    toast('Partie gelöscht', {label:'Rückgängig', run:()=>{ history = old; saveHistory(); renderHistory(); }});
   }} });
 }
-function podium(P) {
- return '<ol class="podium">' + P.map(p=>{
-  const place = 1 + P.filter(q=>q.total>p.total).length;
-  return `<li class="${place===1?'win':''}"><span class="place">${place}.</span><span class="who">${esc(p.name)}</span><strong>${p.total}</strong></li>`;
- }).join('') + '</ol>';
+const placeOf = (P,p) => 1 + P.filter(q=>q.total>p.total).length;
+const CROWN = 'M3 26 1 8l9.5 6.5L19 1l8.5 13.5L37 8l-2 18z';
+// Siegerpodest: P = [{ name, total, color }], bester zuerst; ab dem Vierten als Liste darunter
+function stage(P, show) {
+ const top = P.slice(0,3), short = shortNames(P), slots = top.length>1 ? [1,0,2].filter(i=>top[i]) : [0];
+ const conf = show ? '<div class="confetti" aria-hidden="true">' + Array.from({length:44},(_,i)=>{
+  const c = P[i%P.length].color || COLORS[i%8][0], n = k => (i*k)%97/97;
+  return `<i data-farbe="${c}" style="left:${(n(37)*100).toFixed(1)}%;--dx:${Math.round(n(53)*120-60)}px;--rot:${Math.round(n(71)*1400-700)}deg;animation-delay:${(1.05+n(29)*.8).toFixed(2)}s"></i>`;
+ }).join('') + '</div>' : '';
+ return `<div class="stage ${show ? 'show' : ''}" role="list">` + conf + slots.map(i=>{
+  const p = top[i], pl = placeOf(P,p);
+  return `<div class="st pl${pl}" role="listitem"${tint(p)} aria-label="Platz ${pl}: ${esc(p.name)}, ${p.total} Punkte">${pl===1 ? `<svg class="crown" viewBox="0 0 38 28" aria-hidden="true"><path d="${CROWN}"/></svg>` : ''}<span class="ava" aria-hidden="true">${esc(short[i])}</span><b>${esc(p.name)}</b><strong>${p.total}</strong><span class="step" aria-hidden="true"><span class="medal">${pl}</span></span></div>`;
+ }).join('') + '</div>' + (P.length>3 ? '<ol class="podium">' + P.slice(3).map(p=>
+  `<li><span class="place">${placeOf(P,p)}.</span><span class="who">${p.color ? `<i class="pc"${tint(p)}></i>` : ''}${esc(p.name)}</span><strong>${p.total}</strong></li>`).join('') + '</ol>' : '');
 }
 
 /* ---------- Gemeinsame Partie: was der übrige Code wissen muss (alles Weitere unter „Zusammen spielen“) ---------- */
@@ -813,6 +903,7 @@ const gone = p => !!infoOf(p).away;
 const present = () => state.players.filter(p=>!gone(p));
 const isMe = p => playing() && p.id===net.me;
 const nm = p => isMe(p) ? 'Du' : p.name;
+const appDice = () => state.dice!=='echt'; // Würfel in der App; ohne Angabe (ältere Partien) bleibt der Knopf da
 const say = (p, er, du) => isMe(p) ? du : er;
 function loadNet() {
  try {
@@ -935,7 +1026,7 @@ function cellBtn(p, c, me) {
  const shown = isExtra ? (v ? '+'+v*50 : '') : (v===null ? '' : v===0 ? '–' : v);
  const cls = (v===null || (isExtra && !v)) ? 'empty' : v===0 ? 'zero' : 'filled';
  const dis = !mine(p) || (isExtra && v===null) ? ' disabled' : '';
- return `<div class="c ${me}" role="cell"><button type="button" class="cell ${cls}${mine(p)?'':' other'}" data-cell="${p.id}|${c.id}" aria-label="${esc(nm(p))}, ${c.name}: ${label}"${dis}>${shown}</button></div>`;
+ return `<div class="c ${me}"${tint(p)} role="cell"><button type="button" class="cell ${cls}${mine(p)?'':' other'}" data-cell="${p.id}|${c.id}" aria-label="${esc(nm(p))}, ${c.name}: ${label}"${dis}>${shown}</button></div>`;
 }
 
 function render() {
@@ -948,9 +1039,9 @@ function render() {
  const row = (cls, html) => `<div class="tr ${cls||''}" role="row">${html}</div>`;
  const lab = (inner, title, cls) => `<div class="c lab ${cls||''}" role="rowheader" title="${esc(title)}">${inner}</div>`;
  const me = p => (p.id===turn ? 'me' : '') + (gone(p) ? ' gone' : '');
- const cells = fn => P.map(p=>`<div class="c ${me(p)}" role="cell">${fn(p)}</div>`).join('');
+ const cells = fn => P.map(p=>`<div class="c ${me(p)}"${tint(p)} role="cell">${fn(p)}</div>`).join('');
  const head = cls => row(cls, `<div class="c corner" role="columnheader">${cls ? 'Spieler' : corner()}</div>` + P.map((p,i)=>
-  `<div class="c ${me(p)}" role="columnheader"><button type="button" class="name ${p.id===lead?'lead':''} ${p.id===turn?'turn':''}" data-player="${p.id}" title="${esc(p.name)}" aria-label="${esc(nm(p))}${p.id===turn?' (ist dran)':''}${mine(p)?': Spieler bearbeiten':''}"${mine(p)?'':' disabled'}><span class="short">${esc(names[i])}</span><span class="full">${esc(nm(p))}</span></button></div>`).join(''));
+  `<div class="c hd ${me(p)}"${tint(p)} role="columnheader"><button type="button" class="name ${p.id===lead?'lead':''} ${p.id===turn?'turn':''}" data-player="${p.id}" title="${esc(p.name)}" aria-label="${esc(nm(p))}${p.id===turn?' (ist dran)':''}${mine(p)?': Spieler bearbeiten':''}"${mine(p)?'':' disabled'}><span class="short">${esc(names[i])}</span><span class="full">${esc(nm(p))}</span></button></div>`).join(''));
  let h = '<div class="blk" role="rowgroup">' + head('');
  UPPER.forEach(c=>{
   h += row('', lab(`${die(c.face)}<span>${c.name}</span>`, c.name) + P.map(p=>cellBtn(p,c,me(p))).join(''));
@@ -975,6 +1066,8 @@ function render() {
  renderInfo(turn);
  const host = !playing() || leads();
  $('newGame').hidden = !host; $('addPlayer').hidden = $('importBtn').hidden = playing();
+ $('diceMode').hidden = playing() && !(leads() && net.plus);
+ $('diceMode').textContent = appDice() ? 'Würfel: digital' : 'Würfel: echt';
  $('togetherBtn').textContent = net ? 'Gemeinsame Partie' : 'Zusammen spielen';
 
  const finished = allDone();
@@ -984,8 +1077,9 @@ function render() {
  $('sub').classList.toggle('date', finished && !!gameDate());
  $('sub').textContent = finished && gameDate() ? 'Partie vom '+new Date(state.createdAt).toLocaleDateString('de-DE') : 'Der schnelle digitale Kniff-Block';
  $('scoreboard').innerHTML = P.slice().sort((a,b)=>total(b)-total(a)).map(p=>
-  `<li class="scoreline ${p.id===lead?'lead':''}"><span>${esc(nm(p))}${p.id===lead?(finished?say(p,' gewinnt',' gewinnst'):say(p,' führt',' führst')):''}${gone(p)?' (nicht mehr dabei)':done(p)&&!finished?say(p,' ist fertig',' bist fertig'):''}</span><strong>${total(p)} Punkte</strong></li>`).join('');
- $('diceBtn').hidden = finished;
+  `<li class="scoreline ${p.id===lead?'lead':''}"><span>${p.color ? `<i class="pc"${tint(p)}></i>` : ''}${esc(nm(p))}${p.id===lead?(finished?say(p,' gewinnt',' gewinnst'):say(p,' führt',' führst')):''}${gone(p)?' (nicht mehr dabei)':done(p)&&!finished?say(p,' ist fertig',' bist fertig'):''}</span><strong>${total(p)} Punkte</strong></li>`).join('');
+ $('diceBtn').hidden = finished || !appDice();
+ $('diceBtn').classList.toggle('go', state.dice==='app' && (!turn || mine(P.find(p=>p.id===turn))));
  renderHistory();
 }
 
@@ -998,14 +1092,14 @@ function renderInfo(turn) {
  $('nowName').textContent = finished ? (A.length===1 ? 'Geschafft!' : win.length>1 ? 'Unentschieden!' : nm(win[0])+say(win[0],' gewinnt!',' gewinnst!')) : now ? nm(now)+say(now,' ist dran',' bist dran') : nm(A[0]);
  $('nowSub').textContent = finished ? 'Partie beendet' : `Runde ${min+1} von ${CATS.length}` + (next ? ', danach '+nm(next).replace(/^Du$/,'du') : '');
  $('nowMain').textContent = finished ? 'Ergebnis' : 'Würfeln';
- $('nowMain').disabled = !!(now && !mine(now));
+ $('nowMain').disabled = !!(now && !mine(now)); $('nowMain').hidden = !finished && !appDice();
  $('nowOrder').hidden = $('orderBtn').hidden = P.length<2 || (playing() && !leads());
  $('tiles').style.setProperty('--tc', P.length===4 ? 2 : Math.min(3, P.length)); // Handy hoch: Karten je Reihe
  $('tiles').innerHTML = P.map(p=>{
   const u = upper(p), t = total(p), bonus = u>=63 ? '+35' : UPPER.every(c=>score(p,c.id)!==null) ? 'keiner' : 'noch '+(63-u);
   const gap = P.length<2 || !top ? '' : gone(p) ? '' : t===top ? (win.length>1 ? 'gleichauf' : finished ? 'Sieger' : 'führt') : '−'+(top-t);
   const line = (a,b) => `<span class="l"><span>${a}</span>${b}</span>`;
-  return `<button type="button" class="tile ${p.id===turn?'on':''}" data-player="${p.id}"${p.id===turn?' aria-current="true"':''}${mine(p)?'':' disabled'}><span class="n">${esc(nm(p))}${gone(p)?' (nicht mehr dabei)':''}</span><span class="t">${t}<small>${gap}</small></span>` +
+  return `<button type="button" class="tile ${p.id===turn?'on':''}" data-player="${p.id}"${tint(p)}${p.id===turn?' aria-current="true"':''}${mine(p)?'':' disabled'}><span class="n">${p.color ? '<i class="pc"></i>' : ''}${esc(nm(p))}${gone(p)?' (nicht mehr dabei)':''}</span><span class="t">${t}<small>${gap}</small></span>` +
    line('Felder', filledCount(p)+'/'+CATS.length) + line('Oben', u+upperBonus(p)) + line('Unten', lower(p)) + line('Bonus', bonus) + '</button>';
  }).join('');
 }
@@ -1020,9 +1114,12 @@ function setInert(on) {
  document.querySelectorAll('body > header, body > .wrap').forEach(el=>{ el.inert = on; });
 }
 
+let cam = null; // Kamera beim Scannen, geht mit jedem Schließen aus
+function stopCam() { if(cam && cam.stream) cam.stream.getTracks().forEach(t=>t.stop()); cam = null; }
 function openModal(o) {
  if(!$('modalBackdrop').classList.contains('open')) lastFocus = document.activeElement;
- hideToast();
+ hideToast(); stopCam();
+ $('modal').className = 'modal ' + (o.cls || ''); $('modal').scrollTop = 0;
  $('modalTitle').textContent = o.title;
  $('modalSub').textContent = o.sub || '';
  $('modalSub').hidden = !o.sub;
@@ -1038,14 +1135,14 @@ function openModal(o) {
  setInert(true);
  const c = $('modalContent');
  const first = (o.focus && $(o.focus)) || c.querySelector('input') || c.querySelector('.choice.on') || c.querySelector('button') || (modalAction ? a : $('cancelModal'));
- first.focus();
+ first.focus({preventScroll:true}); // sonst rutscht auf kleinen Handys der Anfang aus dem Bild
  if(first.select) first.select();
 }
 
 function closeModal() {
  if(!$('modalBackdrop').classList.contains('open')) return;
  $('modalBackdrop').classList.remove('open');
- setInert(false);
+ setInert(false); stopCam();
  active = null; modalAction = null; modalCancel = null;
  document.querySelectorAll('.picked').forEach(el=>el.classList.remove('picked'));
  if(lastFocus && document.contains(lastFocus)) lastFocus.focus();
@@ -1176,6 +1273,12 @@ function readName() {
  return v;
 }
 
+// Farbauswahl; was andere schon haben, ist gesperrt. Wer sie zeigt, setzt active.pick
+const swatches = (cur, taken) => '<div class="swatches" role="group" aria-label="Farbe">' + [['','Keine Farbe']].concat(COLORS).map(([id,name])=>
+ `<button type="button" data-swatch="${id}" aria-pressed="${id===(cur||'')}" aria-label="${name}${taken.includes(id) ? ', vergeben' : ''}" title="${name}" ${id && taken.includes(id) ? 'disabled' : ''}><span class="dot ${id ? '' : 'no'}" ${id ? `data-farbe="${id}"` : ''}></span></button>`).join('') + '</div>';
+const pressed = c => $('modalContent').querySelectorAll('[data-swatch]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.swatch===(c||'')));
+const others = (P, p) => P.filter(q=>q.id!==p.id && q.color).map(q=>q.color);
+
 function openPlayer(pid) {
  const p = state.players.find(x=>x.id===pid);
  if(!p || !mine(p)) return;
@@ -1184,17 +1287,20 @@ function openPlayer(pid) {
   title: p.name, sub: 'Spieler bearbeiten',
   html: `<div class="toolbar"><button type="button" class="btn secondary" data-act="rename" style="flex:1">Umbenennen</button>` +
    (state.players.length>1 ? `<button type="button" class="btn danger" data-act="remove" style="flex:1">Entfernen</button>` : '') + '</div>' +
-   (state.players.length>1 ? `<div class="order"><button type="button" class="btn secondary" data-act="left" ${state.players[0]===p?'disabled':''}>← Nach links</button><button type="button" class="btn secondary" data-act="right" ${state.players[state.players.length-1]===p?'disabled':''}>Nach rechts →</button></div>` : '')
+   (state.players.length>1 ? `<div class="order"><button type="button" class="btn secondary" data-act="left" ${state.players[0]===p?'disabled':''}>← Nach links</button><button type="button" class="btn secondary" data-act="right" ${state.players[state.players.length-1]===p?'disabled':''}>Nach rechts →</button></div>` : '') +
+   '<div class="lb">Farbe</div>' + swatches(p.color, others(state.players, p)), cancel:'Fertig'
  });
- active = {type:'player', pid};
+ active = {type:'player', pid, pick:c=>{ p.color = c; commit(); pressed(c); }};
 }
 
 function openRename(p) {
- openModal({ title:'Umbenennen', sub:p.name, html:nameForm(p.name), action:{label:'Sichern', run:()=>{
+ const paint = playing() && net.plus;
+ openModal({ title:paint ? 'Name und Farbe' : 'Umbenennen', sub:p.name, html:nameForm(p.name) + (paint ? '<div class="lb">Farbe</div>' + swatches(p.color, others(state.players, p)) : ''), action:{label:'Sichern', run:()=>{
   const v = readName(); if(!v) return;
   if(playing()) { closeModal(); if(p.id===net.me) keep(NAME, v); ask('rename', {p_player:p.id, p_name:v}); return; }
   p.name = v; closeModal(); commit();
  }}});
+ if(paint) active = {type:'color', pick:c=>{ pressed(c); ask('color', {p_player:p.id, p_color:c}); }};
 }
 
 function openRemove(p) {
@@ -1216,14 +1322,21 @@ function openAddPlayer() {
 
 /* ---------- Reihenfolge und Startspieler: erst als Entwurf, gilt nach „Übernehmen“ ---------- */
 const rnd = n => { const a = new Uint32Array(1), lim = 4294967296 - 4294967296%n; do crypto.getRandomValues(a); while(a[0]>=lim); return a[0]%n; };
-const newDraft = () => ({ seats:present().map(p=>({id:p.id, name:p.name})), start:state.start || null });
+const newDraft = () => ({ seats:present().map(p=>({id:p.id, name:p.name, color:p.color})), start:state.start || null });
 const ARROW = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d<0 ? 'M12 19V5M6 11l6-6 6 6' : 'M12 5v14M6 13l6 6 6-6'}"/></svg>`;
 const orderHtml = () => '<ol class="seats" id="seats"></ol><div class="order" style="margin-top:0"><button type="button" class="btn secondary" data-seat="luck">Start auslosen</button><button type="button" class="btn secondary" data-seat="mix">Mischen</button></div>';
 function paintSeats(focus) {
- const {seats} = active.draft, start = active.draft.start || seats[0].id;
- $('seats').innerHTML = seats.map((s,i)=>`<li><span class="who">${esc(s.name)}</span>` +
+ const {seats, setup, open, dice} = active.draft, start = active.draft.start || seats[0].id, solo = setup && !playing();
+ $('seats').innerHTML = seats.map((s,i)=>'<li>' + (solo ?
+   `<button type="button" class="paint" data-seat="paint|${i}" aria-expanded="${open===i}" aria-label="Farbe für ${esc(s.name)}"><span class="dot ${s.color ? '' : 'no'}"${tint(s)}></span></button><input class="nm" type="text" maxlength="24" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="Name, Spieler ${i+1}" data-name="${i}" value="${esc(s.name)}">`
+   : `<span class="who">${s.color ? `<i class="pc"${tint(s)}></i>` : ''}${esc(s.name)}</span>`) +
   `<button type="button" class="st" data-seat="start|${i}" aria-pressed="${s.id===start}" aria-label="${esc(s.name)} startet">${s.id===start ? 'Startet' : 'Start'}</button>` +
-  [-1,1].map(d=>`<button type="button" data-seat="${d}|${i}" aria-label="${esc(s.name)} nach ${d<0 ? 'oben' : 'unten'}" ${seats[i+d] ? '' : 'disabled'}>${ARROW(d)}</button>`).join('') + '</li>').join('');
+  [-1,1].map(d=>`<button type="button" class="${d>0 ? 'down' : ''}" data-seat="${d}|${i}" aria-label="${esc(s.name)} nach ${d<0 ? 'oben' : 'unten'}" ${seats[i+d] ? '' : 'disabled'}>${ARROW(d)}</button>`).join('') + '</li>' +
+  (open===i ? `<li class="pick">${swatches(s.color, others(seats, s))}${seats.length>1 ? `<button type="button" class="btn secondary" data-seat="drop|${i}">${esc(s.name)} entfernen</button>` : ''}</li>` : '')).join('');
+ if(setup) {
+  $('modalContent').querySelectorAll('[data-seat^="dice"]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.seat==='dice|'+dice));
+  if($('addSeat')) $('addSeat').hidden = seats.length>5;
+ }
  const f = focus && $('seats').querySelector(`[data-seat="${focus}"]:not(:disabled)`);
  if(f) f.focus();
 }
@@ -1232,9 +1345,16 @@ function moveSeat(cmd) {
  if(what==='luck') d.start = S[rnd(S.length)].id;
  else if(what==='mix') { for(let k=S.length-1; k>0; k--) { const j = rnd(k+1); [S[k],S[j]] = [S[j],S[k]]; } d.start = null; }
  else if(what==='start') d.start = S[i].id;
- else { const j = i + Number(what); [S[i],S[j]] = [S[j],S[i]]; paintSeats(what+'|'+j); return; }
- paintSeats(what==='start' ? cmd : null);
+ else if(what==='dice') d.dice = at;
+ else if(what==='paint') d.open = d.open===i ? null : i;
+ else if(what==='add') { const p = blankPlayer(freeName(S)); S.push({id:p.id, name:p.name, color:null}); }
+ else if(what==='drop') { if(d.start===S[i].id) d.start = null; S.splice(i,1); d.open = null; }
+ else { const j = i + Number(what); [S[i],S[j]] = [S[j],S[i]]; d.open = null; paintSeats(what+'|'+j); return; }
+ if(what==='mix') d.open = null;
+ paintSeats(['start','paint'].includes(what) ? cmd : null);
 }
+// „Spieler 3“, aber nie ein Name, den schon jemand hat
+function freeName(P) { let n = P.length+1; while(P.some(p=>p.name==='Spieler '+n)) n++; return 'Spieler '+n; }
 function openOrder() {
  openModal({ title:'Reihenfolge', sub:'Gespielt wird von oben nach unten, nach dem Letzten geht es oben weiter.', html:orderHtml(), action:{label:'Übernehmen', run:()=>{
   const {seats, start} = active.draft;
@@ -1248,45 +1368,200 @@ function openOrder() {
 
 /* Neues Spiel */
 function startNew(msg, draft=newDraft()) {
- if(playing()) { closeModal(); lead('again', {ids:draft.seats.map(s=>s.id), start:draft.start || draft.seats[0].id}); return; }
+ if(playing()) { closeModal(); lead('again', {ids:draft.seats.map(s=>s.id), start:draft.start || draft.seats[0].id, dice:draft.dice}); return; }
  remember();
  const at = draft.seats.findIndex(s=>s.id===draft.start);
- state = fresh(draft.seats.map(s=>s.name));
+ const dice = draft.dice || state.dice;
+ state = fresh(draft.seats.map((s,i)=>s.name.trim().slice(0,24) || 'Spieler '+(i+1)));
+ state.players.forEach((p,i)=>{ p.color = draft.seats[i].color || null; });
  state.start = at<0 ? null : state.players[at].id;
+ if(dice) state.dice = dice;
+ state.setup = true;
  closeModal(); commit();
  window.scrollTo({top:0});
  toast(msg || 'Neues Spiel gestartet', UNDO);
 }
-function openNewGame() {
- if(!anyScore()) { startNew(); return; }
- const more = state.players.length>1;
- openModal({ title:'Neues Spiel?', sub:(playing() ? 'Die Zettel aller Mitspieler werden geleert.' : 'Alle Punkte werden gelöscht. Die Spieler bleiben.')+(more ? ' Wer startet?' : ''), html:more ? orderHtml() : '',
-  action:{label:'Neues Spiel', cls:'danger', run:()=>startNew('', active ? active.draft : undefined)} });
- if(more) { active = {type:'order', draft:newDraft()}; paintSeats(); }
- $('modalAction').focus();
+// Vor dem Spiel: Würfel, Namen, Farben, Reihenfolge. first = allererster Besuch
+function openNewGame(first) {
+ const used = anyScore(), diceOn = !playing() || net.plus, d = newDraft();
+ if(!used && playing()) { startNew(); return; }
+ d.setup = true; d.dice = state.dice || pref(DICE) || 'echt'; d.open = null;
+ openModal({ title:first===true ? 'Willkommen!' : 'Neues Spiel', sub:playing() ? 'Die Zettel aller Mitspieler werden geleert.' : used ? 'Alle Punkte werden gelöscht.' : 'Kreis antippen gibt eine Farbe. Alles lässt sich später noch ändern.',
+  html:(diceOn ? '<div class="lb">Womit wird gewürfelt?</div>' + diceSeg('data-seat="dice|') : '') +
+   '<div class="lb">Wer spielt mit, wer startet?</div><ol class="seats setup" id="seats"></ol><div class="order" style="margin-top:0">' +
+   (playing() ? '' : '<button type="button" class="btn secondary" id="addSeat" data-seat="add" aria-label="Spieler hinzufügen">+ Spieler</button>') +
+   '<button type="button" class="btn secondary" data-seat="luck">Auslosen</button><button type="button" class="btn secondary" data-seat="mix">Mischen</button></div>',
+  action:{label:used ? 'Neues Spiel' : 'Los geht’s', run:()=>{ if(diceOn) keep(DICE, active.draft.dice); startNew('', active.draft); }}, focus:'modalAction' });
+ active = {type:'order', draft:d, pick:c=>{ const i = d.open; d.seats[i].color = c; d.open = null; paintSeats('paint|'+i); }}; paintSeats();
+}
+const diceSeg = (attr, cur) => '<div class="seg" role="group" aria-label="Würfel">' + [['echt','Echte Würfel'],['app','Digitale Würfel']].map(([id,name])=>
+ `<button type="button" ${attr}${id}" aria-pressed="${id===cur}">${name}</button>`).join('') + '</div>';
+function setDice(v) {
+ if(playing()) { lead('dice', {dice:v}); return; }
+ state.dice = v; keep(DICE, v); commit(); toast(v==='app' ? 'Digitale Würfel: oben auf den Würfel tippen' : 'Echte Würfel: Punkte direkt eintragen');
 }
 
-/* Ergebnis am Ende: Platzierung, Zettel ansehen (für einen Screenshot) oder Revanche */
+/* Ergebnis am Ende: Podest, teilen, Zettel ansehen oder Revanche */
+const ranking = () => present().map(p=>({ name:p.name, color:p.color, total:total(p) })).sort((a,b)=>b.total-a.total);
+function winTitle(P, say2) { // say2: „Du gewinnst“ statt des Namens
+ const W = P.filter(p=>p.total===P[0].total);
+ return P.length===1 ? 'Geschafft!' : W.length>1 ? 'Unentschieden!' : say2 || W[0].name+' gewinnt!';
+}
+function winSub(P) {
+ const W = P.filter(p=>p.total===P[0].total), gap = P.length>W.length ? P[0].total-P[W.length].total : 0;
+ return P.length===1 ? P[0].total+' Punkte' : W.length>1 ? W.map(p=>p.name).join(' und ')+' teilen sich Platz 1' : gap+(gap===1 ? ' Punkt' : ' Punkte')+' Vorsprung';
+}
 function openResult() {
- const P = present().sort((a,b)=>total(b)-total(a));
- const top = total(P[0]), host = !playing() || leads();
- const winners = P.filter(p=>total(p)===top);
- const title = P.length===1 ? 'Geschafft!' : winners.length>1 ? 'Unentschieden!' : nm(winners[0])+say(winners[0],' gewinnt!',' gewinnst!');
- const sub = (P.length===1 ? total(P[0])+' Punkte' : winners.length>1 ? winners.map(p=>p.name).join(' und ')+' teilen sich Platz 1' : '') ;
+ const P = ranking(), host = !playing() || leads(), first = present().find(p=>total(p)===P[0].total);
  openModal({
-  title, sub: [sub, gameDate() && 'Partie vom '+gameDate(), !host && !net.over && (P.find(p=>p.id===net.host) || {name:'Der Eröffner'}).name+' kann eine Revanche starten'].filter(Boolean).join(' · '),
-  html: podium(P.map(p=>({name:p.name, total:total(p)}))) + '<button type="button" class="btn secondary sharebtn" id="shareResult">Ergebnis teilen</button>',
+  cls:'win', title: winTitle(P, isMe(first) && 'Du gewinnst!'),
+  sub: [winSub(P), gameDate() && 'Partie vom '+gameDate(), !host && !net.over && (state.players.find(p=>p.id===net.host) || {name:'Der Eröffner'}).name+' kann eine Revanche starten'].filter(Boolean).join(' · '),
+  html: stage(P, true) + '<button type="button" class="btn secondary sharebtn" id="shareResult">Ergebnis teilen</button>',
   cancel: 'Zettel ansehen',
-  action: host && !(net && net.over) ? {label:'Revanche', run:()=>startNew('Revanche! Neues Spiel gestartet')} : null
+  action: host && !(net && net.over) ? {label:'Revanche', run:()=>startNew('Revanche! Neues Spiel gestartet')} : null,
+  focus: host ? 'modalAction' : 'cancelModal'
  });
- $(host ? 'modalAction' : 'cancelModal').focus();
- $('shareResult').onclick = async ()=>{
-  const text = 'Kniff vom '+gameDate()+'\n' + P.map(p=>(1+P.filter(q=>total(q)>total(p)).length)+'. '+p.name+': '+total(p)+' Punkte').join('\n');
-  try {
-   if(navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({text}); return; }
-   await navigator.clipboard.writeText(text); $('shareResult').textContent = 'Kopiert';
-  } catch(e) { if(e.name!=='AbortError') $('shareResult').textContent = 'Teilen nicht möglich'; }
+ $('shareResult').onclick = openShare;
+}
+
+/* ---------- Ergebnis teilen: Text oder Bild, beim Bild frei wählbar, was drauf ist ---------- */
+const SHARE = 'quickniff-teilen';
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const TICK = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const touch = matchMedia('(pointer: coarse)');
+let shareOpt = { mode:'bild', podest:true, block:true, datum:true };
+try { const x = JSON.parse(localStorage.getItem(SHARE)); if(x) for(const k in shareOpt) if(typeof x[k]===typeof shareOpt[k]) shareOpt[k] = x[k]; } catch(e) {}
+const shareText = () => { const P = ranking(); return 'Kniff vom '+gameDate()+'\n' + P.map(p=>placeOf(P,p)+'. '+p.name+': '+p.total+' Punkte').join('\n'); };
+const canFiles = f => { try { return touch.matches && !!navigator.share && navigator.canShare({files:[f]}); } catch(e) { return false; } };
+
+function openShare() {
+ openModal({ title:'Ergebnis teilen', cancel:'Zurück', onCancel:openResult, action:{label:'Teilen', run:shareGo}, focus:'modalAction',
+  html:'<div class="seg" role="group" aria-label="Art">' + [['bild','Bild'],['text','Text']].map(([id,n])=>`<button type="button" data-share="${id}">${n}</button>`).join('') + '</div><div id="shareBox"></div>' });
+ active = {type:'share'}; paintShare();
+}
+function shareSet(k) {
+ if(k==='extra') { shareGo('extra'); return; }
+ if(k==='bild' || k==='text') shareOpt.mode = k;
+ else {
+  shareOpt[k] = !shareOpt[k];
+  if(!shareOpt.podest && !shareOpt.block) shareOpt[k==='podest' ? 'block' : 'podest'] = true; // eins von beiden muss drauf sein
+ }
+ keep(SHARE, JSON.stringify(shareOpt)); paintShare();
+}
+async function paintShare() {
+ const me = active, img = shareOpt.mode==='bild', a = $('modalAction'), box = $('shareBox');
+ $('modalContent').querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.share===shareOpt.mode));
+ if(!img) { box.innerHTML = `<p class="shot-text">${esc(shareText())}</p>`; a.disabled = false; a.textContent = touch.matches && navigator.share ? 'Teilen' : 'Kopieren'; return; }
+ if(!$('shotImg')) box.innerHTML = '<div class="shot"><img id="shotImg" alt="Vorschau des Bildes" hidden></div><div class="tags" role="group" aria-label="Auf dem Bild">' +
+  [['podest','Podium'],['block','Spielblock'],['datum','Datum']].map(([k,n])=>`<button type="button" data-share="${k}">${TICK}${n}</button>`).join('') + '</div><button type="button" class="btn secondary wide" id="shareExtra" data-share="extra" hidden></button>';
+ box.querySelectorAll('.tags button').forEach(b=>b.setAttribute('aria-pressed', shareOpt[b.dataset.share]));
+ a.disabled = true;
+ const job = me.job = {};
+ const cv = await drawResult(shareOpt), blob = await new Promise(ok=>cv.toBlob(ok,'image/png'));
+ if(active!==me || me.job!==job || !$('shotImg')) return;
+ if(!blob) { toast('Das Bild ließ sich nicht erstellen'); return; }
+ // Datei liegt vor dem Antippen bereit: iPhones teilen nur direkt nach einer Berührung
+ me.file = new File([blob], 'QuicKniff-'+new Date(state.createdAt).toLocaleDateString('sv-SE')+'.png', {type:'image/png'});
+ const i = $('shotImg'), old = i.src; i.src = URL.createObjectURL(blob); i.hidden = false; if(old) URL.revokeObjectURL(old);
+ const send = canFiles(me.file), x = $('shareExtra');
+ a.disabled = false; a.textContent = send ? 'Teilen' : 'Speichern';
+ x.textContent = send ? 'Bild speichern' : 'Bild kopieren'; x.hidden = send ? IOS : !window.ClipboardItem; // iPhone: Speichern steht im Teilen-Menü
+}
+function saveFile(f) {
+ const l = document.createElement('a'); l.href = URL.createObjectURL(f); l.download = f.name; l.click();
+ setTimeout(()=>URL.revokeObjectURL(l.href), 1000); toast('Bild gespeichert');
+}
+async function shareGo(extra) {
+ const f = active.file, send = f && canFiles(f);
+ try {
+  if(shareOpt.mode==='text') {
+   const text = shareText();
+   if(touch.matches && navigator.share) await navigator.share({text}); else { await navigator.clipboard.writeText(text); toast('Text kopiert'); }
+  } else if(extra==='extra' && !send) { await navigator.clipboard.write([new ClipboardItem({'image/png':f})]); toast('Bild kopiert'); }
+  else if(extra==='extra' || !send) saveFile(f);
+  else await navigator.share({files:[f]});
+ } catch(e) { if(e.name!=='AbortError') toast('Teilen nicht möglich'); }
+}
+
+// Bild zeichnen, 1080 px breit, in den Farben der gerade gewählten Darstellung (hell/dunkel)
+let logo = null;
+async function drawResult(o) {
+ if(!logo) { const i = new Image(); i.src = 'icon.svg'; try { await i.decode(); logo = i; } catch(e) {} }
+ const W = 1080, M = 48, P = ranking(), S = state.players, font = getComputedStyle(document.body).fontFamily;
+ const css = getComputedStyle(ROOT), v = k => css.getPropertyValue('--'+k).trim();
+ const C = Object.fromEntries(['bg','card','well','line','sep','ink','text','mute','gold','silver','bronze'].map(k=>[k,v(k)]));
+ const memo = {}, col = c => memo[c] = memo[c] || (()=>{
+  const e = document.createElement('i'); if(c) e.dataset.farbe = c; document.body.append(e);
+  const x = getComputedStyle(e), out = { bg:x.getPropertyValue('--p1').trim(), on:x.getPropertyValue('--on-p1').trim() }; e.remove(); return out; })();
+ const rest = Math.max(0, P.length-3), rows = CATS.length+4, RH = 54;
+ const top = 176, podH = o.podest ? 706 + (rest ? rest*76+16 : 0) : 0, blockH = o.block ? rows*RH+40 : 0;
+ const H = top + podH + (podH && blockH ? 24 : 0) + blockH + M;
+ const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+ const g = cv.getContext('2d');
+ const box = (x,y,w,h,r,c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x,y,w,h,r); g.fill(); };
+ const put = (t,x,y,size,weight,c,align='left',max=1e4) => {
+  g.font = `${weight} ${size}px ${font}`; g.fillStyle = c; g.textAlign = align; g.textBaseline = 'middle'; t = String(t);
+  if(g.measureText(t).width>max) { while(t && g.measureText(t+'…').width>max) t = t.slice(0,-1); t = t.trimEnd()+'…'; }
+  g.fillText(t,x,y);
  };
+ const crown = (x,y,w) => { g.save(); g.translate(x-w/2,y); g.scale(w/38,w/38); g.fillStyle = C.gold; g.fill(new Path2D(CROWN)); g.restore(); };
+ g.fillStyle = C.bg; g.fillRect(0,0,W,H);
+ // Kopf
+ if(logo) { g.save(); g.beginPath(); g.roundRect(M,M,96,96,24); g.clip(); g.drawImage(logo,M,M,96,96); g.restore(); }
+ const dated = o.datum && gameDate();
+ put('QuicKniff', M+120, dated ? M+32 : M+48, 44, 700, C.ink);
+ if(dated) put('Partie vom '+gameDate(), M+120, M+74, 28, 500, C.mute);
+ let y = top;
+ if(o.podest) {
+  box(M,y,W-2*M,podH,40,C.card);
+  put(winTitle(P), W/2, y+66, 60, 800, C.ink, 'center', W-4*M);
+  put(winSub(P), W/2, y+122, 30, 500, C.mute, 'center', W-4*M);
+  const T = P.slice(0,3), slots = T.length>1 ? [1,0,2].filter(i=>T[i]) : [0], cw = 272, gap = 18, short = shortNames(P);
+  const x0 = W/2 - (slots.length*cw+(slots.length-1)*gap)/2, ground = y+678;
+  slots.forEach((i,n)=>{
+   const p = T[i], pl = placeOf(P,p), h = [210,150,104][pl-1], cx = x0+n*(cw+gap)+cw/2, k = col(p.color), hot = pl===1 || p.color, bg = hot ? k.bg : C.well, on = hot ? k.on : C.text;
+   box(cx-cw/2, ground-h, cw, h, [28,28,10,10], bg);
+   const mc = C[['gold','silver','bronze'][pl-1]];
+   g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.arc(cx, ground-h+52, 37, 0, 7); g.fill();
+   g.fillStyle = mc; g.beginPath(); g.arc(cx, ground-h+52, 31, 0, 7); g.fill();
+   put(pl, cx, ground-h+54, 32, 800, '#1c1c1e', 'center');
+   put(p.total, cx, ground-h-36, pl===1 ? 58 : 46, 700, C.ink, 'center');
+   put(p.name, cx, ground-h-88, 32, 600, C.ink, 'center', cw-8);
+   const r = pl===1 ? 58 : 48, ay = ground-h-124-r;
+   if(pl===1) { g.strokeStyle = C.gold; g.lineWidth = 6; g.beginPath(); g.arc(cx, ay, r+8, 0, 7); g.stroke(); crown(cx, ay-r-62, 66); }
+   g.fillStyle = bg; g.beginPath(); g.arc(cx, ay, r, 0, 7); g.fill();
+   put(short[i], cx, ay+2, pl===1 ? 42 : 34, 700, on, 'center', 2*r-14);
+  });
+  P.slice(3).forEach((p,i)=>{
+   const ry = ground+20+i*76; box(M+24, ry, W-2*M-48, 66, 18, C.well);
+   put(placeOf(P,p)+'.', M+48, ry+34, 30, 600, C.mute);
+   if(p.color) { g.fillStyle = col(p.color).bg; g.beginPath(); g.arc(M+112, ry+33, 11, 0, 7); g.fill(); }
+   put(p.name, M+(p.color ? 136 : 100), ry+34, 32, 600, C.ink, 'left', 600);
+   put(p.total, W-M-48, ry+34, 34, 700, C.ink, 'right');
+  });
+  y += podH+24;
+ }
+ if(o.block) {
+  box(M,y,W-2*M,blockH,40,C.card);
+  const lx = M+20, lw = S.length>4 ? 226 : 280, cw = (W-2*lx-lw)/S.length, big = S.length>4 ? 28 : 32; let ry = y+20;
+  const names = S.length>3 ? shortNames(S) : S.map(p=>p.name);
+  const row = (label, fn, line=1) => {
+   put(label, lx+16, ry+RH/2, 28, 500, C.text, 'left', lw-20);
+   S.forEach((p,i)=>{ const [t,c,w] = fn(p); if(gone(p)) g.globalAlpha = .45; if(t!=='') put(t, lx+lw+cw*(i+.5), ry+RH/2, big, w || 600, c || C.ink, 'center', cw-8); g.globalAlpha = 1; });
+   if(line) { g.fillStyle = line>1 ? C.line : C.sep; g.fillRect(lx, ry+RH-line, W-2*lx, line); }
+   ry += RH;
+  };
+  S.forEach((p,i)=>{ const k = col(p.color), x = lx+lw+cw*i; if(p.color) box(x+6, ry+3, cw-12, RH-8, 12, k.bg); put(names[i], x+cw/2, ry+RH/2, 28, 700, p.color ? k.on : C.ink, 'center', cw-24); });
+  ry += RH;
+  const val = c => p => { const n = score(p,c.id); return n===null ? [''] : n===0 ? ['–',C.mute,400] : [n]; };
+  UPPER.forEach(c=>row(c.name, val(c)));
+  row('Bonus', p=>upperBonus(p) ? ['+35', col(p.color).bg] : ['–',C.mute,400], 3);
+  CATS.filter(c=>c.type!=='upper').forEach(c=>row(c.name, val(c)));
+  row('Zusatz-Kniff', p=>extraPts(p) ? ['+'+extraPts(p)] : ['–',C.mute,400], 0);
+  const k = col(null); box(lx, ry, lw, RH, [16,0,0,16], k.bg); put('Gesamt', lx+16, ry+RH/2, 30, 700, k.on);
+  S.forEach((p,i)=>{ const k = col(p.color), x = lx+lw+cw*i; box(x-.5, ry, cw+.5, RH, i===S.length-1 ? [0,16,16,0] : 0, k.bg); put(total(p), x+cw/2, ry+RH/2, S.length>4 ? 32 : 36, 700, k.on, 'center'); });
+ }
+ return cv;
 }
 
 /* ---------- Ereignisse ---------- */
@@ -1300,6 +1575,9 @@ $('sheet').addEventListener('click', e=>{
 
 $('modalContent').addEventListener('click', e=>{
  if(!active) return;
+ const sw = e.target.closest('[data-swatch]');
+ if(sw) { if(active.pick) active.pick(sw.dataset.swatch || null); return; }
+ if(active.type==='share') { const b = e.target.closest('[data-share]'); if(b) shareSet(b.dataset.share); return; }
  const b = e.target.closest('[data-choice]');
  if(b && active.type==='score') { setScore(Number(b.dataset.choice)); return; }
  if(active.type==='dice') {
@@ -1326,6 +1604,8 @@ $('modalContent').addEventListener('click', e=>{
   if(j>=0 && j<P.length) { [P[i],P[j]] = [P[j],P[i]]; commit(); openPlayer(p.id); }
  }
 });
+$('modalContent').addEventListener('input', e=>{ if(active && active.draft && e.target.dataset.name) active.draft.seats[+e.target.dataset.name].name = e.target.value; });
+$('modalContent').addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.dataset.name) { e.preventDefault(); e.target.blur(); } });
 $('modalContent').addEventListener('submit', e=>{ e.preventDefault(); if(active && active.type==='net') netAction('join'); else if(modalAction) modalAction.run(); });
 
 $('cancelModal').onclick = ()=>{ if(modalCancel) { modalCancel(); return; } closeModal(); if(allDone()) window.scrollTo({top:0, behavior:'smooth'}); };
@@ -1362,6 +1642,7 @@ $('tiles').addEventListener('click', e=>{ const b = e.target.closest('[data-play
 $('addPlayer').onclick = openAddPlayer;
 $('togetherBtn').onclick = ()=>openTogether();
 $('newGame').onclick = openNewGame;
+$('diceMode').onclick = ()=>setDice(appDice() ? 'echt' : 'app');
 $('showResult').onclick = openResult;
 $('games').addEventListener('click', e=>{ const b = e.target.closest('[data-game]'); if(b) openGame(b.dataset.game); });
 $('moreGames').onclick = ()=>{ showAll = true; renderHistory(); };
@@ -1393,7 +1674,6 @@ $('importFile').onchange = async e=>{
 
 /* ---------- Ansicht (Kompakt/Details) und Akzentfarbe, je Gerät ---------- */
 const VIEW = 'quickniff-ansicht', COLOR = 'quickniff-farbe', ROOT = document.documentElement;
-const COLORS = [['rot','Ziegelrot'],['orange','Orange'],['gold','Gold'],['gruen','Grün'],['petrol','Petrol'],['blau','Blau'],['violett','Violett'],['pink','Pink'],['graphit','Graphit']];
 const pref = k => { try { return localStorage.getItem(k); } catch(e) { return null; } };
 const keep = (k,v) => { try { localStorage.setItem(k,v); } catch(e) {} };
 const big = matchMedia('(min-width: 768px) and (min-height: 500.02px)');
@@ -1480,7 +1760,7 @@ async function call(fn, args) {
 const auth = more => ({ p_game:net.id, p_key:net.key, ...more });
 const sig = p => JSON.stringify([CATS.map(c=>score(p,c.id)), p.extraKniff]);
 const fromServer = (P, at) => normalize({ version:1, createdAt:new Date(at || Date.now()).toISOString(), finished:false,
- players:P.map(p=>({ id:p.id, name:p.name, scores:p.scores, extraKniff:p.extra })) });
+ players:P.map(p=>({ id:p.id, name:p.name, color:p.color, scores:p.scores, extraKniff:p.extra })) });
 function keepNet() { try { if(net) localStorage.setItem(NET, JSON.stringify(net)); else localStorage.removeItem(NET); } catch(e) {} }
 function setLink(on) { if(link===on) return; link = on; if(playing()) render(); paintNet(); }
 
@@ -1495,11 +1775,12 @@ function take(s) {
  }
  const info = {}, fresh = [];
  s.players.forEach(p=>{ info[p.id] = { away:!!p.away, guest:!!p.guest }; });
- const meta = { code:s.code, channel:s.channel, host:s.host, status:s.status, round:s.round, rev:s.rev, info, mates:s.players.map(p=>({ id:p.id, name:String(p.name) })) };
+ const meta = { code:s.code, channel:s.channel, host:s.host, status:s.status, round:s.round, rev:s.rev, info, mates:s.players.map(p=>({ id:p.id, name:String(p.name), color:okColor(p.color) })),
+  plus:'dice' in s, dice:s.dice }; // plus = Datenbank kennt Farben und Würfel (Migration 20261229190000)
  if(s.status!=='running') { Object.assign(net, meta); keepNet(); render(); paintNet(); return; }
  const x = fromServer(s.players, s.started);
  if(!x) return;
- x.start = s.start || s.players[0].id;
+ x.start = s.start || s.players[0].id; if(s.dice) x.dice = s.dice;
  if(same) x.roll = state.roll;
  x.players.forEach(p=>{
   const o = old.get(p.id), base = info[p.id].base = sig(p), before = oldInfo[p.id];
@@ -1624,10 +1905,49 @@ function openTogether(code) {
  openModal({ title: code ? 'Mitspielen' : 'Zusammen spielen', sub:'Jeder füllt am eigenen Gerät seinen Block.', cancel:'Schließen',
   html:`<form id="joinForm"><label class="lb" for="joinName">Dein Name</label><input class="field" id="joinName" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" value="${esc(name)}">` +
    (code ? '' : '<button type="button" class="btn wide" id="createBtn" data-net="create">Spiel eröffnen</button>') +
-   `<label class="lb" for="joinCode">${code ? 'Code' : 'Oder Code eingeben'}</label><div class="coderow"><input class="field" id="joinCode" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" value="${esc(code || '')}"><button type="submit" class="btn ${code ? '' : 'secondary'}" id="joinBtn">Mitspielen</button></div></form><p class="net-msg" id="netMsg" role="status"></p>`,
+   `<label class="lb" for="joinCode">${code ? 'Code' : 'Oder bei jemandem mitspielen'}</label><div class="coderow"><input class="field" id="joinCode" type="text" maxlength="5" placeholder="Code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" value="${esc(code || '')}"><button type="submit" class="btn ${code ? '' : 'secondary'}" id="joinBtn">Mitspielen</button></div>` +
+   (canScan ? `<button type="button" class="btn secondary wide" data-net="scan">${CAM}QR-Code scannen</button>` : '') + `</form><p class="net-msg" id="netMsg" role="status"></p>`,
   focus: !name ? 'joinName' : code ? 'joinBtn' : 'createBtn' });
  active = {type:'net'};
 }
+/* ---------- QR-Code mit der Kamera lesen: Bild bleibt im Gerät, jsQR lädt erst hier ---------- */
+const canScan = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+const CAM = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5"/><rect x="8.5" y="8.5" width="7" height="7" rx="1"/></svg>';
+async function openScan() {
+ const name = $('joinName').value.trim(); if(name) keep(NAME, name);
+ openModal({ title:'QR-Code scannen', sub:'Den Code zeigt das Gerät, das das Spiel eröffnet hat.', cancel:'Zurück', onCancel:()=>openTogether(),
+  html:'<div class="scan"><video id="scanVideo" playsinline muted aria-label="Kamerabild"></video></div><p class="net-msg" id="scanMsg" role="status"></p>' });
+ active = {type:'scan'};
+ const me = cam = {}, msg = t => { if(cam===me) $('scanMsg').textContent = t; };
+ let S;
+ try {
+  if(!window.jsQR) await loadScript('shared/jsqr.js');
+  S = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode:{ideal:'environment'}, width:{ideal:1280}, height:{ideal:720} } });
+ } catch(e) {
+  msg(e.name==='NotAllowedError' ? 'Die Kamera ist für QuicKniff gesperrt. Bitte in den Einstellungen des Browsers erlauben oder den Code eintippen.' :
+   e.name==='NotFoundError' || e.name==='OverconstrainedError' ? 'Keine Kamera gefunden. Bitte den Code eintippen.' : 'Die Kamera lässt sich nicht öffnen. Bitte den Code eintippen.');
+  return;
+ }
+ if(cam!==me) { S.getTracks().forEach(t=>t.stop()); return; } // inzwischen geschlossen
+ me.stream = S;
+ const v = $('scanVideo'), N = 560, cv = document.createElement('canvas'); cv.width = cv.height = N;
+ const g = cv.getContext('2d', {willReadFrequently:true});
+ v.srcObject = S; v.play().catch(()=>{});
+ (function look() {
+  if(cam!==me) return;
+  const w = v.videoWidth, h = v.videoHeight, a = Math.min(w, h);
+  if(a && v.readyState>=2) { // derselbe quadratische Ausschnitt, den man sieht
+   g.drawImage(v, (w-a)/2, (h-a)/2, a, a, 0, 0, N, N);
+   const q = window.jsQR(g.getImageData(0,0,N,N).data, N, N, {inversionAttempts:'dontInvert'});
+   const m = q && q.data.trim().match(/(?:#spiel=|^)([0-9a-z]{5})$/i);
+   if(m) { openTogether(m[1].toUpperCase()); if(pref(NAME)) enter('join'); return; }
+   if(q && q.data) msg('Das ist kein Code von QuicKniff.');
+  }
+  setTimeout(look, 120);
+ })();
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden' && cam) openTogether(); }); // Kamera nie im Hintergrund
+
 async function enter(fn) {
  const name = $('joinName').value.trim(), code = $('joinCode').value.replace(/[^0-9a-z]/gi,'').toUpperCase(), msg = $('netMsg');
  if(!name) { msg.textContent = 'Wie heißt du?'; $('joinName').focus(); return; }
@@ -1639,6 +1959,7 @@ async function enter(fn) {
  if(r.error || !r.key) { B.forEach(b=>{ b.disabled = false; }); msg.textContent = errText(r.error); return; }
  net = { id:r.id, key:r.key, me:r.me, status:'open', round:0, rev:0, info:{} };
  link = true; take(r); connect();
+ if(fn==='create' && net.plus && pref(DICE)==='app') lead('dice', {dice:'app'});
  if(net.status==='open') openNet();
 }
 
@@ -1659,8 +1980,9 @@ function paintNet() {
  if(open && host) $('modalAction').disabled = M.length<2 || !link;
  const why = m => m.id===net.me ? (host ? 'Du, leitest das Spiel' : 'Du') : net.info[m.id].away ? 'nicht mehr dabei' : net.info[m.id].guest ? 'ohne Gerät, '+(host ? 'du trägst ein' : (first ? first.name : 'der Eröffner')+' trägt ein') : m.id===net.host ? 'leitet das Spiel' : 'dabei';
  const html = (can ? `<div class="host"><div class="qr" id="qr" role="img" aria-label="QR-Code zum Mitspielen"></div><div><small>Code</small><strong>${esc(net.code)}</strong><button type="button" class="btn secondary" data-net="share">Link teilen</button></div></div>` : '') +
-  `<div class="lb">Mitspieler</div><ul class="mates">${M.map(m=>`<li><div class="g"><b>${esc(m.name)}</b><small>${esc(why(m))}</small></div>${host && m.id!==net.me && !net.info[m.id].away ? `<button type="button" data-net="kick" data-id="${esc(m.id)}" aria-label="${esc(m.name)} entfernen">${CROSS}</button>` : ''}</li>`).join('')}</ul>` +
+  `<div class="lb">Mitspieler</div><ul class="mates">${M.map(m=>`<li>${!net.plus ? '' : m.id===net.me || (host && net.info[m.id].guest) ? `<button type="button" class="paint" data-net="color" data-id="${esc(m.id)}" aria-label="Farbe für ${esc(m.name)}"><span class="dot ${m.color ? '' : 'no'}"${tint(m)}></span></button>` : m.color ? `<i class="pc" style="margin:0 13px 0 7px"${tint(m)}></i>` : ''}<div class="g"><b>${esc(m.name)}</b><small>${esc(why(m))}</small></div>${host && m.id!==net.me && !net.info[m.id].away ? `<button type="button" data-net="kick" data-id="${esc(m.id)}" aria-label="${esc(m.name)} entfernen">${CROSS}</button>` : ''}</li>`).join('')}</ul>` +
   (host && can && M.length<6 ? '<button type="button" class="btn secondary wide" data-net="guest">Mitspieler ohne Gerät</button>' : '') +
+  (!net.plus ? '' : '<div class="lb">Würfel</div>' + (host ? diceSeg('data-net="dice" data-id="', net.dice) : `<p class="note" style="margin-top:0">${net.dice==='app' ? 'Digital: Jeder würfelt am eigenen Gerät.' : 'Gewürfelt wird mit echten Würfeln.'}</p>`)) +
   (open ? '' : '<button type="button" class="btn danger wide" data-net="leave">Spiel verlassen</button>');
  if(active.html===html) return; // nichts neu: Fokus und Scrollstand behalten
  active.html = html; box.innerHTML = html;
@@ -1676,6 +1998,13 @@ async function drawQr() {
 }
 async function netAction(what, id) {
  if(what==='create' || what==='join') enter(what);
+ if(what==='scan') openScan();
+ if(what==='dice') { keep(DICE, id); lead('dice', {dice:id}); }
+ if(what==='color') {
+  const m = net.mates.find(x=>x.id===id); if(!m) return;
+  openModal({ title:id===net.me ? 'Deine Farbe' : 'Farbe für '+m.name, html:swatches(m.color, others(net.mates, m)), cancel:'Zurück', onCancel:openNet });
+  active = {type:'color', pick:async c=>{ pressed(c); await ask('color', {p_player:id, p_color:c}); if(net && active && active.type==='color') openNet(); }};
+ }
  if(what==='leave') confirmLeave();
  if(what==='drop') dropNet();
  if(what==='keep') { const s = state; dropNet(); remember(); state = s; commit(); toast('Zettel übernommen', UNDO); }
@@ -1719,6 +2048,8 @@ window.addEventListener('hashchange', fromLink);
 render();
 if(net) { connect(); pull(); }
 fromLink();
+// Allererster Besuch: gleich nach Würfeln, Namen und Farben fragen (nur einmal, nie über einer Einladung)
+if(!net && !state.setup && !anyScore() && !$('modalBackdrop').classList.contains('open')) { state.setup = true; save(); openNewGame(true); }
 
 /* Hinweis „Als App installieren“: einmalig, nur wenn noch nicht installiert.
    Android/Desktop: echter Installationsdialog des Browsers. iPhone/iPad: Anleitung über Teilen-Menü.
@@ -1730,11 +2061,11 @@ fromLink();
  let force = false, seen = false;
  try { force = new URLSearchParams(location.search).has('install'); seen = !!localStorage.getItem(KEY); } catch(e) {}
  if(installed || (seen && !force)) return;
- const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
  const SHARE = '<svg class="ic share" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
  let timer, prompt = null;
  function show(html){
   if(box.classList.contains('show')) return;
+  if($('modalBackdrop').classList.contains('open')) { setTimeout(()=>show(html), 1500); return; } // nicht über ein offenes Blatt
   $('installTxt').innerHTML = html; box.hidden = false;
   try { localStorage.setItem(KEY, '1'); } catch(e) {}
   requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add('show')));
@@ -1749,7 +2080,7 @@ fromLink();
   show('<b>QuicKniff als App</b>Startet vom Home-Bildschirm, auch offline.');
  });
  window.addEventListener('appinstalled', hide);
- if(ios) setTimeout(()=>show('<b>QuicKniff als App</b>Auf '+SHARE+' tippen, dann „Zum Home-Bildschirm“.'), 1200);
+ if(IOS) setTimeout(()=>show('<b>QuicKniff als App</b>Auf '+SHARE+' tippen, dann „Zum Home-Bildschirm“.'), 1200);
 })();
 
 /* Service Worker: offline nutzbar */

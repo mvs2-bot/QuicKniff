@@ -49,6 +49,11 @@ try {
  const t0 = Date.now();
  const set = await call('set', { ...B, p_player:b.me, p_round:s.round, p_scores:{ twos:6 }, p_extra:0 });
  ok(set.players[1].scores.twos===6, 'eingetragen');
+ if('dice' in set) { // ab Migration 20261229190000
+  const c = await call('color', { ...B, p_player:b.me, p_color:'blau' });
+  ok(c.players[1].color==='blau', 'Farbe gesetzt');
+  ok((await call('host', { ...A, p_action:'dice', p_data:{ dice:'app' } })).dice==='app', 'Würfel umgestellt');
+ } else console.log('Hinweis: Farben und Würfel fehlen noch in der Datenbank');
  ok((await call('set', { ...B, p_player:a.me, p_round:s.round, p_scores:{ twos:6 }, p_extra:0 })).error==='spalte', 'fremde Spalte gesperrt');
  while(!got.some(p=>p.payload && p.payload.rev===set.rev) && Date.now()-t0<15000) await wait(50);
  ok(got.some(p=>p.payload && p.payload.rev===set.rev), 'Live-Meldung angekommen nach '+(Date.now()-t0)+' ms');

@@ -74,6 +74,17 @@ select pg_temp.check(public.quickniff_state(pg_temp.id('s'), pg_temp.key('s'), (
 select pg_temp.check(public.quickniff_rename(pg_temp.id('s'), pg_temp.key('i'), pg_temp.me('i'), 'Ines K.')->'players'->0->>'name' = 'Ines K.', 'eigenen Namen ändern');
 select pg_temp.check(public.quickniff_rename(pg_temp.id('s'), pg_temp.key('i'), pg_temp.me('s'), 'Hack')->>'error' = 'spalte', 'fremden Namen nicht');
 
+-- Farben und Würfel
+insert into t values ('fa', public.quickniff_color(pg_temp.id('s'), pg_temp.key('i'), pg_temp.me('i'), 'blau'));
+select pg_temp.check(pg_temp.g('fa')->'players'->0->>'color' = 'blau' and pg_temp.g('fa')->'players'->0->'scores'->>'kniff' = '50', 'eigene Farbe, Einträge bleiben');
+select pg_temp.check(public.quickniff_color(pg_temp.id('s'), pg_temp.key('i'), pg_temp.me('s'), 'rot')->>'error' = 'spalte', 'fremde Farbe nicht');
+select pg_temp.check(public.quickniff_color(pg_temp.id('s'), pg_temp.key('s'), (pg_temp.g('add')->'players'->3->>'id')::uuid, 'gold')->>'error' is null, 'ohne Gerät: Eröffner wählt die Farbe');
+select pg_temp.check(public.quickniff_color(pg_temp.id('s'), pg_temp.key('i'), pg_temp.me('i'), 'x"><b>')->>'error' = 'farbe', 'unbekannte Farbe abgelehnt');
+select pg_temp.check(public.quickniff_color(pg_temp.id('s'), 'falsch', pg_temp.me('i'), 'rot')->>'error' = 'weg', 'Farbe nur mit Schlüssel');
+select pg_temp.check(pg_temp.g('fa')->>'dice' = 'echt' and public.quickniff_host(pg_temp.id('s'), pg_temp.key('s'), 'dice', '{"dice":"app"}')->>'dice' = 'app', 'Eröffner stellt auf digitale Würfel um');
+select pg_temp.check(public.quickniff_host(pg_temp.id('s'), pg_temp.key('i'), 'dice', '{"dice":"echt"}')->>'error' = 'leitung', 'andere stellen die Würfel nicht um');
+select pg_temp.check(public.quickniff_host(pg_temp.id('s'), pg_temp.key('s'), 'dice', '{"dice":"x"}')->>'error' = 'aktion', 'unbekannte Würfel abgelehnt');
+
 -- Realtime: öffentlicher Kanal mit nicht erratbarem Namen, nur die Nummer
 reset role;
 select pg_temp.check((select bool_and(private = false and event = 'neu' and topic = 'quickniff:' || (pg_temp.g('s')->>'channel')
@@ -84,6 +95,7 @@ select pg_temp.login(null);
 insert into t values ('re', public.quickniff_host(pg_temp.id('s'), pg_temp.key('s'), 'again', '{}'));
 select pg_temp.check((pg_temp.g('re')->>'round')::int = 2 and pg_temp.g('re')->'players'->0->'scores' = '{}'
     and pg_temp.g('re')->'last'->'players'->0->'scores'->>'kniff' = '50', 'Revanche mit voriger Partie');
+select pg_temp.check(pg_temp.g('re')->>'dice' = 'app' and pg_temp.g('re')->'players'->0->>'color' = 'blau', 'Farben und Würfel bleiben bei der Revanche');
 select pg_temp.check(public.quickniff_set(pg_temp.id('s'), pg_temp.key('i'), pg_temp.me('i'), 1, '{"ones":3}', 0)->'players'->0->'scores' = '{}', 'Eintrag der alten Partie verfällt');
 insert into t values ('n', public.quickniff_join(pg_temp.g('s')->>'code', 'Anna'));
 select pg_temp.check(pg_temp.g('n')->>'error' is null, 'nach der Revanche kann jemand dazukommen');
