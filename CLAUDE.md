@@ -28,6 +28,7 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 
 ## Hinweise
 - Würfel in der App (`openDice`, `rollDice`): laufender Wurf in `state.roll` (von `normalize()` geprüft), Zufall nur über `w6()` (`crypto`) bzw. in der gemeinsamen Partie vom Server.
+- Würfelknopf `#rollBtn` (`paintRoll()`, nur bei `state.dice==='app'`): unten fest in Daumennähe, Handy quer rechts; `html.rolls` nimmt dem Zettel dafür `--roll` Höhe. Der erste Wurf fällt gleich beim Antippen (`tapRoll()`, gegen Doppeltipp gesperrt). `#diceBtn` oben nur noch in älteren Partien ohne Würfelart.
 - Würfe als Text: `51234/a6234`, liegen gelassene als Buchstabe (a = 1 … f = 6), laufend in `state.roll.r`, fertige Züge in `player.turns` (`kniff:51234/a6234`, auch in der Bestenliste). Nur über `closeTurn()`/`reopenTurn()` ändern, immer durch `isRoll`/`okTurns` lesen. Statistik `openStats()`/`diceStats()`: Glück = bester Punktwert minus Erwartungswert über alle möglichen Würfe.
 - Startspieler: `state.start` (Spieler-ID oder null = erste Spalte), Zugfolge nur über `playOrder()`/`turnId()`. Dialog „Reihenfolge“ arbeitet auf einem Entwurf (`newDraft`, `moveSeat`). Spielstand-Schlüssel und Format abwärtskompatibel halten, Einträge dürfen bei Updates nie verloren gehen.
 - Der Zettel besteht aus zwei Blöcken `.blk` (Handy hoch: `display: contents`); Zeilen `.tr.x` (zweiter Kopf, Zwischensummen, Zähler) sind nur in größeren Ansichten sichtbar.

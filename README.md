@@ -9,7 +9,7 @@ Der schnelle digitale Kniff-Block für 1–6 Spieler, direkt im Browser.
 - **Zusatz-Kniff:** je +50 Punkte, sobald ein Kniff eingetragen ist
 - **Vor dem Spiel:** echte oder digitale Würfel, Namen, Startspieler und auf Wunsch eine Farbe je Spieler; alles auch später änderbar
 - **Spieler:** hinzufügen, umbenennen, einfärben, entfernen
-- **Würfel in der App:** bis zu drei Würfe mit kryptografischem Zufall, Würfel liegen lassen, die App zeigt die Punkte je freiem Feld; weiterer Kniff bringt +50 und zählt als Joker
+- **Würfel in der App:** großer Würfelknopf unten in Daumennähe, bis zu drei Würfe mit kryptografischem Zufall, Würfel liegen lassen, die App zeigt die Punkte je freiem Feld; weiterer Kniff bringt +50 und zählt als Joker
 - **Live-Würfel:** beim Zusammenspielen würfelt der Server, alle sehen in der Kopfzeile die Würfel dessen, der dran ist, antippen zeigt sie groß
 - **Würfel-Statistik** nach der Partie (auch in der Bestenliste): Glücks- und Pechwurf, Glück in Punkten je Spieler, Augenschnitt, wie oft welche Zahl fiel
 - **Bestenliste:** abgeschlossene Spiele werden gemerkt (Siege, Rekord, Schnitt, letzte Spiele), einzelne Spiele löschbar

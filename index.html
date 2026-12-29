@@ -53,6 +53,7 @@
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --hdr: 57px;
   --gap: 12px;
+  --roll: 0px; /* Platz für den Würfelknopf unten, siehe .roll */
   --gold: #f5b82e; --silver: #c3c9d2; --bronze: #dd9a66;
 }
 [data-theme="dark"] {
@@ -119,7 +120,7 @@ h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; color
 }
 
 .below { display: contents; }
-main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env(safe-area-inset-bottom, 0px)); }
+main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + var(--roll) + env(safe-area-inset-bottom, 0px)); }
 .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; min-width: 0; }
 
 /* ===== Spielzettel =====
@@ -127,8 +128,8 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
    Die Karte ist genau so hoch wie der freie Bildschirm unter der Kopfzeile. */
 .sheet-card {
   padding: 6px;
-  height: calc(100svh - var(--hdr) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2 * var(--gap));
-  height: calc(100dvh - var(--hdr) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2 * var(--gap));
+  height: calc(100svh - var(--hdr) - var(--roll) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2 * var(--gap));
+  height: calc(100dvh - var(--hdr) - var(--roll) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2 * var(--gap));
   min-height: 420px; max-height: 860px;
 }
 .sheet {
@@ -477,7 +478,6 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
 .live-dice span { display: flex; gap: 4px; margin-top: 2px; }
 .live-dice .none { opacity: .4; }
 .live-dice { width: 100%; } .live-dice i { flex: 0 1 var(--die, 21px); width: auto; height: auto; }
-@media (max-width: 359.98px) { .head:has(.live-dice:not([hidden])) ~ * #diceBtn { display: none; } } /* Antippen der Kopfzeile öffnet dasselbe Fenster */
 /* Würfel-Statistik */
 .toolbar.after { flex-wrap: wrap; } .toolbar.after .btn { flex: 1 1 140px; margin: 0; }
 .moment { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 12px; margin-bottom: 6px; padding: 10px 14px; border-radius: 12px; background: var(--well); color: var(--ink); }
@@ -503,7 +503,7 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
 .pips rect { fill: var(--card); stroke: var(--mute); stroke-width: 1.2; } .pips circle { fill: var(--ink); }
 
 .toast {
-  position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px);
+  position: fixed; left: 50%; bottom: calc(18px + var(--roll) + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px);
   opacity: 0; pointer-events: none; background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 999px;
   font-size: 13px; z-index: 80; transition: .2s;
   display: flex; align-items: center; gap: 4px; white-space: nowrap; max-width: calc(100vw - 32px);
@@ -516,6 +516,30 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
   min-height: 36px; padding: 0 12px; border-radius: 999px;
 }
 [data-theme="dark"] .toast button { color: color-mix(in srgb, var(--p1) 55%, #000); }
+
+/* Digitale Würfel: großer Knopf in Daumennähe, unten fest; der Zettel wird um --roll niedriger.
+   Handy quer (Block weiter unten): rechts am Rand, dort ist die Höhe knapp */
+.rolls { --roll: 64px; }
+.roll {
+  position: fixed; z-index: 25; bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px));
+  max-width: 420px; height: 54px; margin: 0 auto; padding: 0 18px; border: 0; border-radius: 16px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  background: var(--p1); color: var(--on-p1); box-shadow: 0 4px 16px rgba(0, 0, 0, .18); font-size: 17px; font-weight: 600;
+  touch-action: manipulation;
+}
+/* Beim Scrollen läuft der Inhalt unter dem Knopf aus */
+.rolls body::after {
+  content: ""; position: fixed; z-index: 24; inset: auto 0 0; height: calc(var(--roll) + 8px + env(safe-area-inset-bottom, 0px)); pointer-events: none;
+  background: linear-gradient(transparent, var(--bg) 16px);
+}
+.roll:active { transform: scale(.98); }
+.roll .ic { width: 24px; height: 24px; flex: none; }
+.roll b { font-weight: 600; white-space: nowrap; }
+.roll small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; }
+.roll.watch { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+.roll.watch small { color: var(--mute); }
+@media (max-width: 559.98px) { body:has(.iosnav) .roll { left: 114px; } } /* neben Zurück/Neu laden der iPhone-App */
 
 /* Hinweis „Als App installieren“: nur beim ersten Besuch, schwebt über der Kopfzeile, verdrängt nichts */
 .install {
@@ -543,7 +567,7 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
   .cell:not(:disabled):hover { background: var(--well); }
   .swatches button:not(:disabled):hover, .tags button:hover { filter: brightness(.97); }
   .mates button:hover { background: var(--hover); }
-  .btn:hover { filter: brightness(1.06); }
+  .btn:hover, .roll:hover { filter: brightness(1.06); }
   .install .x:hover { background: var(--hover); }
 }
 /* Anzeigearten (mvs2-bot.github.io/docs/ANZEIGEARTEN.md): Block passt in eine Bildschirmhöhe; Touch ≥ 44 px, QHD etwas größer */
@@ -579,7 +603,7 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
 [data-ansicht="detail"] .blk:last-child .tr:nth-last-child(3) .c { border-bottom: 1px solid var(--sep); }
 [data-ansicht="detail"] .sheet-card { height: auto; min-height: 0; max-height: none; }
 [data-ansicht="detail"] .sheet { height: auto; grid-template-rows: 44px repeat(6, 42px) 34px 42px 34px repeat(8, 42px) 34px 50px; }
-#modeBtn[aria-pressed="true"], #diceBtn.go { background: var(--p1); color: var(--on-p1); }
+#modeBtn[aria-pressed="true"] { background: var(--p1); color: var(--on-p1); }
 
 /* Quer: oberer und unterer Block nebeneinander */
 @media (orientation: landscape) and (min-width: 560px) {
@@ -602,6 +626,14 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
   .logo { width: 30px; height: 30px; }
   .sub { display: none; }
   .sheet-card { height: calc(100dvh - var(--hdr) - env(safe-area-inset-bottom, 0px) - 2 * var(--gap)); min-height: 312px; max-height: none; padding: 4px 6px; }
+  .rolls { --roll: 0px; }
+  .rolls main { margin-right: 88px; } .rolls body::after { display: none; }
+  .roll {
+    left: auto; right: max(12px, env(safe-area-inset-right, 0px)); width: 84px; height: 124px; padding: 0 4px;
+    flex-direction: column; gap: 5px; font-size: 15px; text-align: center;
+  }
+  .roll b { white-space: normal; line-height: 1.15; }
+  .roll small { max-width: 100%; font-size: 12px; line-height: 1.2; white-space: normal; max-height: 2.4em; overflow-wrap: anywhere; }
 }
 /* iPad und Rechner: alles auf einem Bildschirm, größere Schrift */
 @media (min-width: 768px) and (min-height: 500.02px) {
@@ -609,7 +641,7 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
   .wrap { max-width: 1000px; }
   .screen {
     display: grid; grid-template-rows: minmax(0, 1fr); gap: var(--gap); min-height: 720px; max-height: 1240px;
-    height: calc(100dvh - var(--hdr) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2 * var(--gap));
+    height: calc(100dvh - var(--hdr) - var(--roll) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 2 * var(--gap));
   }
   [data-ansicht="detail"] .screen { grid-template-rows: auto minmax(0, 1fr); min-height: 860px; }
   .sheet-card { height: auto; min-height: 0; max-height: none; padding: 8px; }
@@ -756,12 +788,14 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + env
       <button class="btn ghost" id="importBtn" type="button">Wiederherstellen</button>
     </div>
     <input id="importFile" type="file" accept="application/json,.json" hidden>
-    <p class="note">Feld antippen, um Punkte einzutragen. Mit digitalen Würfeln würfelst du über den Würfel oben: bis zu dreimal würfeln, Würfel antippen zum Liegenlassen, dann das Feld wählen. Beim Zusammenspielen würfelt der Server und alle sehen oben die Würfel dessen, der dran ist, Antippen zeigt sie groß. Am Ende gibt es eine Würfel-Statistik. Der markierte Name zeigt, wer dran ist. Namen antippen, um Spieler umzubenennen, einzufärben, zu verschieben oder zu entfernen. Unter „Reihenfolge“ legst du fest, wer startet und wer danach kommt. Fertige Partien landen automatisch in der Bestenliste, „Sichern“ nimmt sie mit. Die Bonus-Zeile zeigt, wie weit ein Spieler über oder unter dem Soll liegt (drei Würfel je Zahl, so reicht es genau für 63). Rechts oben wechselst du zwischen Kompakt und Details und wählst die Akzentfarbe. Mit „Zusammen“ links oben spielt jeder am eigenen Gerät: Einer eröffnet das Spiel, die anderen scannen den QR-Code oder geben den Code ein. Jeder füllt nur seine Spalte und sieht die der anderen. Dafür liegen Vornamen, Punkte und Würfe höchstens 24 Stunden nach dem letzten Eintrag auf dem Server. Sonst bleibt der Spielstand nur auf diesem Gerät. Der Bildschirm bleibt während des Spiels an.</p>
+    <p class="note">Feld antippen, um Punkte einzutragen. Mit digitalen Würfeln tippst du unten auf „Würfeln“: bis zu dreimal würfeln, Würfel antippen zum Liegenlassen, dann das Feld wählen. Beim Zusammenspielen würfelt der Server und alle sehen oben die Würfel dessen, der dran ist, Antippen zeigt sie groß. Am Ende gibt es eine Würfel-Statistik. Der markierte Name zeigt, wer dran ist. Namen antippen, um Spieler umzubenennen, einzufärben, zu verschieben oder zu entfernen. Unter „Reihenfolge“ legst du fest, wer startet und wer danach kommt. Fertige Partien landen automatisch in der Bestenliste, „Sichern“ nimmt sie mit. Die Bonus-Zeile zeigt, wie weit ein Spieler über oder unter dem Soll liegt (drei Würfel je Zahl, so reicht es genau für 63). Rechts oben wechselst du zwischen Kompakt und Details und wählst die Akzentfarbe. Mit „Zusammen“ links oben spielt jeder am eigenen Gerät: Einer eröffnet das Spiel, die anderen scannen den QR-Code oder geben den Code ein. Jeder füllt nur seine Spalte und sieht die der anderen. Dafür liegen Vornamen, Punkte und Würfe höchstens 24 Stunden nach dem letzten Eintrag auf dem Server. Sonst bleibt der Spielstand nur auf diesem Gerät. Der Bildschirm bleibt während des Spiels an.</p>
   </section>
   </div>
 
 </main>
 </div>
+
+<button class="roll" id="rollBtn" type="button" hidden></button>
 
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -1141,8 +1175,8 @@ function render() {
  $('sub').textContent = finished && gameDate() ? 'Partie vom '+new Date(state.createdAt).toLocaleDateString('de-DE') : 'Der schnelle digitale Kniff-Block';
  $('scoreboard').innerHTML = P.slice().sort((a,b)=>total(b)-total(a)).map(p=>
   `<li class="scoreline ${p.id===lead?'lead':''}"><span>${p.color ? `<i class="pc"${tint(p)}></i>` : ''}${esc(nm(p))}${p.id===lead?(finished?say(p,' gewinnt',' gewinnst'):say(p,' führt',' führst')):''}${gone(p)?' (nicht mehr dabei)':done(p)&&!finished?say(p,' ist fertig',' bist fertig'):''}</span><strong>${total(p)} Punkte</strong></li>`).join('');
- $('diceBtn').hidden = finished || !appDice(); paintLive();
- $('diceBtn').classList.toggle('go', state.dice==='app' && (!turn || mine(P.find(p=>p.id===turn))));
+ $('diceBtn').hidden = finished || state.dice==='app' || !appDice(); // nur noch in älteren Partien ohne gewählte Würfelart
+ paintLive();
  renderHistory();
 }
 
@@ -1156,7 +1190,7 @@ function renderInfo(turn) {
  $('nowSub').textContent = finished ? 'Partie beendet' : `Runde ${min+1} von ${CATS.length}` + (next ? ', danach '+nm(next).replace(/^Du$/,'du') : '');
  const watch = now && !mine(now);
  $('nowMain').textContent = finished ? 'Ergebnis' : watch && net.rolls ? 'Zuschauen' : 'Würfeln';
- $('nowMain').disabled = !!watch && !net.rolls; $('nowMain').hidden = !finished && !appDice();
+ $('nowMain').disabled = !!watch && !net.rolls; $('nowMain').hidden = !finished && (state.dice==='app' || !appDice());
  $('nowOrder').hidden = $('orderBtn').hidden = P.length<2 || (playing() && !leads());
  $('tiles').style.setProperty('--tc', P.length===4 ? 2 : Math.min(3, P.length)); // Handy hoch: Karten je Reihe
  $('tiles').innerHTML = P.map(p=>{
@@ -1175,7 +1209,7 @@ function flash(pid, cid, cls='flash') {
 
 /* ---------- Blatt von unten (für alle Rückfragen, statt prompt/confirm/alert) ---------- */
 function setInert(on) {
- document.querySelectorAll('body > header, body > .wrap').forEach(el=>{ el.inert = on; });
+ document.querySelectorAll('body > header, body > .wrap, #rollBtn').forEach(el=>{ el.inert = on; });
 }
 
 let cam = null; // Kamera beim Scannen, geht mit jedem Schließen aus
@@ -1322,6 +1356,7 @@ function openDice() {
 async function rollDice(pid) {
  const w = state.roll || {pid, r:'', n:0, dice:[1,1,1,1,1], hold:[false,false,false,false,false]}, me = active;
  if(me.busy || w.n>=3 || (w.n && w.hold.every(Boolean))) return;
+ if(w.n && Date.now()-me.t<700) return; // Doppeltipp auf den großen Knopf: kein zweiter Wurf aus Versehen
  if(!shared()) {
   const old = w.r, first = !w.n;
   w.dice = w.dice.map((d,i)=>w.hold[i] ? d : w6()); w.n++; state.roll = w;
@@ -1364,9 +1399,27 @@ function seeHold(m) {
  if(!m || !p || mine(p) || m.p!==w.pid || m.r!==w.r || !/^[01]{5}$/.test(m.h)) return;
  w.hold = [...m.h].map(h=>h==='1'); paintLive(); if(active && active.type==='dice') paintDice();
 }
+// Großer Knopf unten: sagt, was er tut, und wer dran ist
+function paintRoll() {
+ const p = state.dice==='app' && !allDone() && state.players.find(x=>x.id===rollerId()), b = $('rollBtn'), me = p && mine(p), w = p && state.roll && state.roll.pid===p.id ? state.roll : null;
+ const on = !!p && (me || shared());
+ b.hidden = !on; document.documentElement.classList.toggle('rolls', on);
+ if(!on) return;
+ b.innerHTML = $('diceBtn').innerHTML + `<b>${!me ? 'Zuschauen' : !w ? 'Würfeln' : w.n<3 ? 'Weiterwürfeln' : 'Feld wählen'}</b>` +
+  (w ? `<small>Wurf ${w.n} von 3</small>` : present().length>1 && !(shared() && me) ? `<small>${esc(nm(p))}${say(p,' ist dran',' bist dran')}</small>` : '');
+ b.classList.toggle('watch', !me);
+ if(p.color) b.dataset.farbe = p.color; else b.removeAttribute('data-farbe');
+}
+// Der erste Wurf fällt gleich beim Antippen
+function tapRoll() {
+ const p = state.players.find(x=>x.id===rollerId()), first = p && mine(p) && !(state.roll && state.roll.pid===p.id);
+ openDice();
+ if(first && active && active.type==='dice') { active.t = Date.now(); rollDice(p.id); }
+}
 // Kopfzeile in der gemeinsamen Partie: wer würfelt gerade, mit welchen Würfeln
 let liveShown = '';
 function paintLive() {
+ paintRoll();
  const p = shared() && appDice() && !allDone() && state.players.find(x=>x.id===rollerId()), w = state.roll, b = $('liveDice');
  $('headTxt').hidden = !!p; b.hidden = !p;
  if(!p) { liveShown = ''; return; }
@@ -1848,6 +1901,7 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape' && $('modalBackdro
 })();
 
 $('diceBtn').onclick = $('liveDice').onclick = openDice;
+$('rollBtn').onclick = tapRoll;
 $('nowMain').onclick = ()=> allDone() ? openResult() : openDice();
 $('nowOrder').onclick = $('orderBtn').onclick = openOrder;
 $('tiles').addEventListener('click', e=>{ const b = e.target.closest('[data-player]'); if(b) openPlayer(b.dataset.player); });
