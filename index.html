@@ -378,6 +378,8 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + var
 .tags [aria-pressed="true"] { background: var(--p1-soft); color: var(--p1); }
 .tags [aria-pressed="true"] .ic { opacity: 1; stroke-width: 2.4; }
 
+.own { min-height: 44px; margin: 4px 0 0; padding: 0 14px; border: 0; border-radius: 999px; background: var(--p1-soft); color: var(--p1); font-size: 13.5px; font-weight: 600; }
+
 /* QR-Code mit der Kamera lesen */
 .scan { position: relative; aspect-ratio: 1; max-height: 56vh; margin: 0 auto; border-radius: 18px; overflow: hidden; background: #000; }
 .scan video { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -427,6 +429,9 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + var
 .net-msg:empty { display: none; }
 .host { display: flex; align-items: center; gap: 16px; padding: 12px; border-radius: 16px; background: var(--well); }
 .qr { width: 132px; height: 132px; border-radius: 10px; flex: none; background: #fff; }
+.qr.big { width: min(100%, 300px, 48vh); height: auto; aspect-ratio: 1; margin: 0 auto; border-radius: 16px; overflow: hidden; }
+.qr.big svg { display: block; width: 100%; height: 100%; }
+.note.mid { margin: 12px 0 0; text-align: center; }
 .host strong { display: block; font-size: 28px; line-height: 1.2; letter-spacing: .08em; color: var(--ink); }
 .host small { display: block; font-size: 13px; color: var(--mute); }
 .host .btn { margin-top: 8px; padding: 0 14px; font-size: 14px; background: var(--card); }
@@ -440,6 +445,7 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + var
 .mates .paint { margin: 0 -4px 0 -10px; }
 .mates .paint .dot { width: 22px; height: 22px; }
 .mates button { width: 44px; height: 44px; flex: none; margin-right: -10px; border: 0; border-radius: 50%; background: none; color: var(--mute); display: grid; place-items: center; padding: 0; }
+.mates .again { width: auto; margin: 0; padding: 0 14px; border-radius: 12px; background: var(--p1-soft); color: var(--p1); font-size: 14px; font-weight: 600; }
 
 /* Würfel in der App */
 .dice { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 6px; }
@@ -788,7 +794,7 @@ main { display: grid; gap: var(--gap); padding-block: var(--gap) calc(40px + var
       <button class="btn ghost" id="importBtn" type="button">Wiederherstellen</button>
     </div>
     <input id="importFile" type="file" accept="application/json,.json" hidden>
-    <p class="note">Feld antippen, um Punkte einzutragen. Mit digitalen Würfeln tippst du unten auf „Würfeln“: bis zu dreimal würfeln, Würfel antippen zum Liegenlassen, dann das Feld wählen. Beim Zusammenspielen würfelt der Server und alle sehen oben die Würfel dessen, der dran ist, Antippen zeigt sie groß. Am Ende gibt es eine Würfel-Statistik. Der markierte Name zeigt, wer dran ist. Namen antippen, um Spieler umzubenennen, einzufärben, zu verschieben oder zu entfernen. Unter „Reihenfolge“ legst du fest, wer startet und wer danach kommt. Fertige Partien landen automatisch in der Bestenliste, „Sichern“ nimmt sie mit. Die Bonus-Zeile zeigt, wie weit ein Spieler über oder unter dem Soll liegt (drei Würfel je Zahl, so reicht es genau für 63). Rechts oben wechselst du zwischen Kompakt und Details und wählst die Akzentfarbe. Mit „Zusammen“ links oben spielt jeder am eigenen Gerät: Einer eröffnet das Spiel, die anderen scannen den QR-Code oder geben den Code ein. Jeder füllt nur seine Spalte und sieht die der anderen. Dafür liegen Vornamen, Punkte und Würfe höchstens 24 Stunden nach dem letzten Eintrag auf dem Server. Sonst bleibt der Spielstand nur auf diesem Gerät. Der Bildschirm bleibt während des Spiels an.</p>
+    <p class="note">Feld antippen, um Punkte einzutragen. Mit digitalen Würfeln tippst du unten auf „Würfeln“: bis zu dreimal würfeln, Würfel antippen zum Liegenlassen, dann das Feld wählen. Beim Zusammenspielen würfelt der Server und alle sehen oben die Würfel dessen, der dran ist, Antippen zeigt sie groß. Am Ende gibt es eine Würfel-Statistik. Der markierte Name zeigt, wer dran ist. Namen antippen, um Spieler umzubenennen, einzufärben, zu verschieben oder zu entfernen. Unter „Reihenfolge“ legst du fest, wer startet und wer danach kommt. Fertige Partien landen automatisch in der Bestenliste, „Sichern“ nimmt sie mit. Die Bonus-Zeile zeigt, wie weit ein Spieler über oder unter dem Soll liegt (drei Würfel je Zahl, so reicht es genau für 63). Rechts oben wechselst du zwischen Kompakt und Details und wählst die Akzentfarbe. Mit „Zusammen“ links oben spielt jeder am eigenen Gerät: Einer eröffnet das Spiel, die anderen scannen den QR-Code oder geben den Code ein. Jeder füllt nur seine Spalte und sieht die der anderen. Dafür liegen Vornamen, Punkte und Würfe höchstens 24 Stunden nach dem letzten Eintrag auf dem Server. Mit „Ohne Internet“ verbinden sich die Geräte direkt, im selben WLAN oder im Hotspot eines Handys: Ihr scannt gegenseitig je einen QR-Code, nichts verlässt euer Netz. Sonst bleibt der Spielstand nur auf diesem Gerät. Der Bildschirm bleibt während des Spiels an.</p>
   </section>
   </div>
 
@@ -1025,7 +1031,8 @@ function save() {
 function commit() { save(); recordGame(); render(); sync(); }
 
 /* ---------- Rückgängig: Stand vor der letzten Änderung merken ---------- */
-function remember() { undoSnap = JSON.stringify(state); }
+let undoOwn = false; // die Würfel im gemerkten Stand fielen ohne Verbindung auf dem Gerät
+function remember() { undoSnap = JSON.stringify(state); undoOwn = !!(playing() && state.roll && infoOf({id:state.roll.pid}).own); }
 function undo() {
  if(!undoSnap) return;
  const x = normalize(JSON.parse(undoSnap));
@@ -1033,7 +1040,7 @@ function undo() {
  if(!x) return;
  if(playing()) { // nur eigene Spalten zurücksetzen, die anderen haben inzwischen weitergespielt
   x.players.forEach(q=>{ const p = state.players.find(y=>y.id===q.id); if(p && mine(p)) { p.scores = q.scores; p.extraKniff = q.extraKniff; p.turns = q.turns; } });
-  if(x.roll && net.info[x.roll.pid]) net.info[x.roll.pid].roll = x.roll.r;
+  if(x.roll && net.info[x.roll.pid]) { net.info[x.roll.pid].roll = x.roll.r; net.info[x.roll.pid].own = undoOwn; }
   state.roll = x.roll; turnRoll();
  } else state = x;
  closeModal(); commit(); toast('Rückgängig gemacht');
@@ -1330,7 +1337,7 @@ const shared = () => playing() && !!net.rolls; // gemeinsame Partie, der Server 
 function closeTurn(p, cid) {
  const w = state.roll, r = shared() ? net.info[p.id].roll : !playing() && w && w.pid===p.id ? w.r : '';
  if(r) p.turns.push(cid+':'+r);
- if(shared()) { net.info[p.id].roll = ''; turnRoll(); } else if(w && w.pid===p.id) state.roll = null;
+ if(shared()) { net.info[p.id].roll = ''; net.info[p.id].own = false; turnRoll(); } else if(w && w.pid===p.id) state.roll = null;
 }
 function reopenTurn(p, cid) {
  const i = p.turns.findIndex(t=>t.startsWith(cid+':')); if(i<0) return;
@@ -1353,14 +1360,17 @@ function openDice() {
  active = {type:'dice', pid:p.id, r:state.roll && state.roll.r};
  paintDice(); (mine(p) && !$('modalAction').hidden ? $('modalAction') : $('cancelModal')).focus();
 }
-async function rollDice(pid) {
+const OFFLINE = 'Keine Verbindung.';
+async function rollDice(pid, own) { // own: gemeinsame Partie ohne Verbindung, dieser Zug wird auf dem Gerät gewürfelt
  const w = state.roll || {pid, r:'', n:0, dice:[1,1,1,1,1], hold:[false,false,false,false,false]}, me = active;
  if(me.busy || w.n>=3 || (w.n && w.hold.every(Boolean))) return;
  if(w.n && Date.now()-me.t<700) return; // Doppeltipp auf den großen Knopf: kein zweiter Wurf aus Versehen
- if(!shared()) {
+ if(own) { net.info[pid].own = true; me.err = ''; }
+ if(!shared() || net.info[pid].own) {
   const old = w.r, first = !w.n;
   w.dice = w.dice.map((d,i)=>w.hold[i] ? d : w6()); w.n++; state.roll = w;
   if(old || first) w.r = (old ? old+'/' : '') + w.dice.map((d,i)=>w.hold[i] ? 'abcdef'[d-1] : d).join('');
+  if(shared()) { net.info[pid].roll = me.r = w.r; }
   save(); paintDice(w.hold.map(h=>!h)); return;
  }
  me.busy = true; me.err = ''; paintDice();
@@ -1375,7 +1385,7 @@ async function rollDice(pid) {
   setLink(true); me.busy = false;
   if(a.error==='weg') { lost(); return; }
   if(a.error) e = errText(a.error); else take(a);
- } catch(x) { e = 'Keine Verbindung. Bitte noch einmal tippen.'; }
+ } catch(x) { e = OFFLINE; }
  me.busy = false; me.err = e;
  if(active===me) paintDice();
 }
@@ -1391,7 +1401,10 @@ function holdDie(i) {
  const w = state.roll, p = w && state.players.find(x=>x.id===w.pid);
  if(!p || !mine(p) || w.n>=3 || active.busy) return;
  w.hold[i] = !w.hold[i]; save(); paintDice(); $('dice').children[i].focus();
- if(shared() && live && chan) chan.send({ type:'broadcast', event:'halten', payload:{ p:w.pid, r:w.r, h:w.hold.map(h=>h ? 1 : 0).join('') } }).catch(()=>{});
+ if(!shared() || net.info[w.pid].own) return;
+ const payload = { p:w.pid, r:w.r, h:w.hold.map(h=>h ? 1 : 0).join('') };
+ if(net.srv) shout({t:'halten', p:payload}); else if(net.lan) { if(link && far1) tell(far1, {t:'halten', p:payload}); }
+ else if(live && chan) chan.send({ type:'broadcast', event:'halten', payload }).catch(()=>{});
 }
 // Mitspieler lässt Würfel liegen: nur Anzeige, gezählt wird, was der Server würfelt
 function seeHold(m) {
@@ -1437,7 +1450,8 @@ function paintDice(moved) {
  $('dice').innerHTML = (w ? w.dice : [1,2,3,4,5]).map((d,i)=>`<button type="button" data-die="${i}" class="${busy && !(w && w.hold[i]) ? 'spin' : moved && moved[i] ? 'rolling' : ''}" aria-pressed="${!!(w && w.hold[i] && !last)}" aria-label="Würfel ${i+1}: ${d}" ${w && !last && me && !busy ? '' : 'disabled'}>${face(d)}</button>`).join('');
  const extra = w && w.dice.every(d=>d===w.dice[0]) && score(p,'kniff')===50 && p.extraKniff<9;
  $('diceHint').textContent = active.err ? active.err : busy ? 'Würfel rollen …' : !w ? '' : extra ? 'Noch ein Kniff! 50 Punkte kommen im Zusatz dazu.' : !me ? (last ? p.name+' wählt jetzt ein Feld' : 'Das brächte der Wurf gerade') : last ? 'Jetzt ein Feld wählen' : all ? 'Alle gehalten, wähle ein Feld' : 'Würfel antippen, um sie liegen zu lassen';
- const a = $('modalAction'); a.textContent = w ? 'Nochmal würfeln' : 'Würfeln'; a.hidden = !me || !!last; a.disabled = !!(busy || all);
+ if(active.err===OFFLINE) $('diceHint').insertAdjacentHTML('beforeend', ' <button type="button" class="own" data-own>Auf diesem Gerät würfeln</button>');
+ const a = $('modalAction'); a.textContent = active.err===OFFLINE ? 'Nochmal' : w ? 'Nochmal würfeln' : 'Würfeln'; a.hidden = !me || !!last; a.disabled = !!(busy || all);
  if(!w) { $('fits').innerHTML = ''; return; }
  const open = CATS.filter(c=>score(p,c.id)===null).map(c=>({c, v:rollPoints(c,w.dice,p)}));
  const best = Math.max(...open.map(o=>o.v));
@@ -1848,6 +1862,7 @@ $('modalContent').addEventListener('click', e=>{
  if(active.type==='dice') {
   const d = e.target.closest('[data-die]'), f = e.target.closest('[data-fit]');
   if(d) holdDie(+d.dataset.die);
+  if(e.target.closest('[data-own]')) rollDice(active.pid, true);
   if(f) { const [cid,v] = f.dataset.fit.split('|'); takeFit(cid, Number(v)); }
   return;
  }
@@ -2016,6 +2031,7 @@ const errText = e => NET_ERR[e] || 'Das hat nicht geklappt. Bitte noch einmal ve
 let link = true, live = false, sent = {}, syncing = false, pulling = false, timer = 0, rt = null, chan = null;
 
 async function call(fn, args) {
+ if(net && net.lan && args.p_game===net.id) return net.srv ? serve(fn, args) : far(fn, args);
  const stop = new AbortController(), t = setTimeout(()=>stop.abort(), 8000);
  try {
   const r = await fetch(API.url+'/rest/v1/rpc/quickniff_'+fn, { method:'POST', headers:{ apikey:API.key, 'Content-Type':'application/json' }, body:JSON.stringify(args), signal:stop.signal });
@@ -2052,8 +2068,9 @@ function take(s) {
   const o = old.get(p.id), base = info[p.id].base = sig(p), before = oldInfo[p.id];
   if(!o || !before) return;
   if(p.id===net.me || (s.host===net.me && info[p.id].guest)) {
-   const now = sig(o);
-   if(now!==before.base || (sent[p.id] && sent[p.id]!==now)) { p.scores = o.scores; p.extraKniff = o.extraKniff; p.turns = o.turns; info[p.id].roll = before.roll || ''; }
+   const now = sig(o), mineNow = now!==before.base || (sent[p.id] && sent[p.id]!==now);
+   if(mineNow) { p.scores = o.scores; p.extraKniff = o.extraKniff; p.turns = o.turns; }
+   if(mineNow || before.own) { info[p.id].roll = before.roll || ''; info[p.id].own = !!before.own; } // own: ohne Verbindung auf dem Gerät gewürfelt
   } else if(sig(o)!==base) CATS.forEach(c=>{ if(score(o,c.id)!==score(p,c.id)) fresh.push([p.id,c.id]); });
  });
  // Eigene Spalte links, die Reihenfolge im Kreis bleibt für alle gleich
@@ -2108,7 +2125,7 @@ async function pull() {
 }
 function tick() {
  clearTimeout(timer);
- if(!net || net.over) return;
+ if(!net || net.over || net.srv) return;
  timer = setTimeout(async ()=>{ if(document.visibilityState==='visible') await pull(); tick(); }, live && link ? 20000 : net.status==='open' ? 3000 : 5000);
 }
 function loadScript(src, integrity) {
@@ -2122,8 +2139,9 @@ function loadScript(src, integrity) {
 // Live-Kanal zur aktuellen Partie; klappt er nicht, reicht das Nachfragen in tick()
 async function connect() {
  if(chan) { rt.removeChannel(chan); chan = null; }
- live = false; tick();
- if(!net || net.over) return;
+ live = !!net && !!net.lan; tick();
+ if(!net || net.over) hangUp();
+ if(!net || net.over || net.lan) return;
  const id = net.id;
  try {
   if(!window.supabase) await loadScript(...LIB);
@@ -2136,7 +2154,7 @@ async function connect() {
 }
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible') pull(); });
 window.addEventListener('online', ()=>pull());
-window.addEventListener('offline', ()=>{ if(net) setLink(false); });
+window.addEventListener('offline', ()=>{ if(net && !net.lan) setLink(false); });
 
 // Server kennt die Partie oder den Platz nicht mehr. Der Zettel bleibt, bis man selbst entscheidet.
 function lost() {
@@ -2162,28 +2180,33 @@ const USERS = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx
 const CROSS = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function corner() {
  if(!net) return `<button type="button" class="join" aria-label="Zusammen spielen">${USERS}<span>Zusammen</span></button>`;
- const t = net.over ? 'Beendet' : !link ? 'Offline' : net.status==='open' ? 'Wartet' : 'Live';
+ const t = net.over ? 'Beendet' : !link ? 'Offline' : net.status==='open' ? 'Wartet' : missing().length ? 'Verbinden' : 'Live';
  return `<button type="button" class="join on ${t==='Live' ? 'live' : ''}" aria-label="Gemeinsame Partie: ${t}"><i></i><span>${t}</span></button>`;
 }
 const joinLink = () => location.origin + location.pathname + '#spiel=' + net.code;
 
+let way = ''; // 'netz' oder 'nah' (ohne Internet), ohne Wahl nach der Verbindung des Geräts
 function openTogether(code) {
  if(net) { openNet(); return; }
- const name = pref(NAME) || '';
+ const name = pref(NAME) || '', near = canNear && !code && (way || (navigator.onLine===false ? 'nah' : 'netz'))==='nah';
  openModal({ title: code ? 'Mitspielen' : 'Zusammen spielen', sub:'Jeder füllt am eigenen Gerät seinen Block.', cancel:'Schließen',
   html:`<form id="joinForm"><label class="lb" for="joinName">Dein Name</label><input class="field" id="joinName" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" value="${esc(name)}">` +
-   (code ? '' : '<button type="button" class="btn wide" id="createBtn" data-net="create">Spiel eröffnen</button>') +
-   `<label class="lb" for="joinCode">${code ? 'Code' : 'Oder bei jemandem mitspielen'}</label><div class="coderow"><input class="field" id="joinCode" type="text" maxlength="5" placeholder="Code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" value="${esc(code || '')}"><button type="submit" class="btn ${code ? '' : 'secondary'}" id="joinBtn">Mitspielen</button></div>` +
-   (canScan ? `<button type="button" class="btn secondary wide" data-net="scan">${CAM}QR-Code scannen</button>` : '') + `</form><p class="net-msg" id="netMsg" role="status"></p>`,
+   (canNear && !code ? `<div class="lb">Verbindung</div><div class="seg" role="group" aria-label="Verbindung">${[['netz','Internet'],['nah','Ohne Internet']].map(([id,t])=>`<button type="button" data-net="way" data-id="${id}" aria-pressed="${near===(id==='nah')}">${t}</button>`).join('')}</div>` : '') +
+   (near ? '<p class="note">Alle sind im selben WLAN oder im Hotspot eines Handys. Internet braucht das Netz nicht.</p>' : '') +
+   (code ? '' : `<button type="button" class="btn wide" id="createBtn" data-net="${near ? 'near' : 'create'}">Spiel eröffnen</button>`) +
+   (near ? '' : `<label class="lb" for="joinCode">${code ? 'Code' : 'Oder bei jemandem mitspielen'}</label><div class="coderow"><input class="field" id="joinCode" type="text" maxlength="5" placeholder="Code" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" value="${esc(code || '')}"><button type="submit" class="btn ${code ? '' : 'secondary'}" id="joinBtn">Mitspielen</button></div>`) +
+   (near ? '<div class="lb">Oder bei jemandem mitspielen</div>' : '') +
+   (canScan ? `<button type="button" class="btn secondary wide"${near ? ' style="margin-top:0"' : ''} data-net="scan">${CAM}QR-Code scannen</button>` : '') + `</form><p class="net-msg" id="netMsg" role="status"></p>`,
   focus: !name ? 'joinName' : code ? 'joinBtn' : 'createBtn' });
- active = {type:'net'};
+ active = {type:'net', near};
 }
 /* ---------- QR-Code mit der Kamera lesen: Bild bleibt im Gerät, jsQR lädt erst hier ---------- */
-const canScan = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+const canScan = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), canNear = canScan && 'RTCPeerConnection' in window;
 const CAM = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5"/><rect x="8.5" y="8.5" width="7" height="7" rx="1"/></svg>';
-async function openScan() {
- const name = $('joinName').value.trim(); if(name) keep(NAME, name);
- openModal({ title:'QR-Code scannen', sub:'Den Code zeigt das Gerät, das das Spiel eröffnet hat.', cancel:'Zurück', onCancel:()=>openTogether(),
+// got: Antwort eines Mitspielers lesen (Offline-Partie), sonst Einladungen aller Art
+async function openScan(got) {
+ const name = $('joinName') && $('joinName').value.trim(); if(name) keep(NAME, name);
+ openModal({ title:'QR-Code scannen', sub: got ? 'Schritt 2 von 2: Den Code zeigt jetzt das Gerät deines Mitspielers.' : 'Den Code zeigt das Gerät, das das Spiel eröffnet hat.', cancel:'Zurück', onCancel:()=>got ? openPair() : openTogether(),
   html:'<div class="scan"><video id="scanVideo" playsinline muted aria-label="Kamerabild"></video></div><p class="net-msg" id="scanMsg" role="status"></p>' });
  active = {type:'scan'};
  const me = cam = {}, msg = t => { if(cam===me) $('scanMsg').textContent = t; };
@@ -2207,7 +2230,10 @@ async function openScan() {
   if(a && v.readyState>=2) { // derselbe quadratische Ausschnitt, den man sieht
    g.drawImage(v, (w-a)/2, (h-a)/2, a, a, 0, 0, N, N);
    const q = window.jsQR(g.getImageData(0,0,N,N).data, N, N, {inversionAttempts:'dontInvert'});
-   const m = q && q.data.trim().match(/(?:#spiel=|^)([0-9a-z]{5})$/i);
+   const t = q ? q.data.trim() : '', m = !got && t.match(/(?:#spiel=|^)([0-9a-z]{5})$/i), o = offerIn(t);
+   if(got && /^QA1/.test(t)) { got(t, msg, ()=>{ if(cam===me) setTimeout(look, 1500); }); return; }
+   if(got && o) { msg('Das ist der Code eines Eröffners. Scanne den, den dein Mitspieler nach dem Scannen sieht.'); setTimeout(look, 400); return; }
+   if(!got && o) { msg('Gefunden, einen Moment …'); takeOffer(o); return; }
    if(m) { openTogether(m[1].toUpperCase()); if(pref(NAME)) enter('join'); return; }
    if(q && q.data) msg('Das ist kein Code von QuicKniff.');
   }
@@ -2217,14 +2243,15 @@ async function openScan() {
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden' && cam) openTogether(); }); // Kamera nie im Hintergrund
 
 async function enter(fn) {
- const name = $('joinName').value.trim(), code = $('joinCode').value.replace(/[^0-9a-z]/gi,'').toUpperCase(), msg = $('netMsg');
+ const name = $('joinName').value.trim(), code = ($('joinCode') || {value:''}).value.replace(/[^0-9a-z]/gi,'').toUpperCase(), msg = $('netMsg');
  if(!name) { msg.textContent = 'Wie heißt du?'; $('joinName').focus(); return; }
+ if(fn==='join' && active.offer) { keep(NAME, name); takeOffer(active.offer); return; }
  if(fn==='join' && code.length!==5) { msg.textContent = 'Der Code hat fünf Zeichen.'; $('joinCode').focus(); return; }
  const B = $('modalContent').querySelectorAll('button'); B.forEach(b=>{ b.disabled = true; }); msg.textContent = '';
  keep(NAME, name);
  let r;
  try { r = await call(fn, fn==='join' ? {p_code:code, p_name:name} : {p_name:name}); } catch(e) { r = {error:'netz'}; }
- if(r.error || !r.key) { B.forEach(b=>{ b.disabled = false; }); msg.textContent = errText(r.error); return; }
+ if(r.error || !r.key) { B.forEach(b=>{ b.disabled = false; }); msg.textContent = r.error==='netz' && canNear && fn==='create' ? 'Keine Verbindung. Zusammen spielen geht auch ohne Internet, oben umschalten.' : errText(r.error); return; }
  net = { id:r.id, key:r.key, me:r.me, status:'open', round:0, rev:0, info:{} };
  link = true; take(r); connect();
  if(fn==='create' && net.plus && pref(DICE)==='app') lead('dice', {dice:'app'});
@@ -2235,7 +2262,7 @@ async function enter(fn) {
 function openNet() {
  const open = net.status==='open', host = leads();
  if(net.over) {
-  openModal({ title:'Partie nicht mehr online', sub:'Die gemeinsame Partie ist abgelaufen oder du bist nicht mehr dabei. Dein Zettel ist noch da.', cancel:'Schließen',
+  openModal({ title:net.lan ? 'Partie beendet' : 'Partie nicht mehr online', sub:(net.lan ? 'Der Eröffner hat die Partie geschlossen' : 'Die gemeinsame Partie ist abgelaufen')+' oder du bist nicht mehr dabei. Dein Zettel ist noch da.', cancel:'Schließen',
    html:'<button type="button" class="btn wide" data-net="keep" style="margin-top:0">Zettel auf diesem Gerät weiterführen</button><button type="button" class="btn secondary wide" data-net="drop">Zettel schließen</button>' });
  } else openModal({ title: open ? (host ? 'Dein Spiel' : 'Gleich geht es los') : 'Gemeinsame Partie', sub:' ', html:'<div id="netBox"></div>', cancel: open ? 'Verlassen' : 'Schließen', onCancel: open ? leave : null,
   action: open && host ? {label:'Spiel starten', run:()=>{ $('modalAction').disabled = true; lead('start').then(()=>paintNet()); }} : null });
@@ -2244,22 +2271,23 @@ function openNet() {
 function paintNet() {
  if(!net || !active || active.type!=='net' || !active.box) return;
  const open = net.status==='open', host = leads(), M = net.mates, box = $('netBox'), first = M.find(m=>m.id===net.host), can = open || !anyScore();
- $('modalSub').textContent = !link ? 'Keine Verbindung. Einträge werden nachgeschickt.' : open ? (host ? 'Die anderen scannen den QR-Code oder geben den Code ein.' : (first ? first.name : 'Der Eröffner')+' startet das Spiel.') : can ? 'Bis zum ersten Eintrag kann noch jemand dazukommen.' : 'Jeder füllt seine Spalte, alle sehen alles.';
+ $('modalSub').textContent = !link ? 'Keine Verbindung. Einträge werden nachgeschickt.' : net.srv ? 'Ohne Internet, direkt von Gerät zu Gerät.' : open ? (host ? 'Die anderen scannen den QR-Code oder geben den Code ein.' : (first ? first.name : 'Der Eröffner')+' startet das Spiel.') : can ? 'Bis zum ersten Eintrag kann noch jemand dazukommen.' : 'Jeder füllt seine Spalte, alle sehen alles.';
  if(open && host) $('modalAction').disabled = M.length<2 || !link;
- const why = m => m.id===net.me ? (host ? 'Du, leitest das Spiel' : 'Du') : net.info[m.id].away ? 'nicht mehr dabei' : net.info[m.id].guest ? 'ohne Gerät, '+(host ? 'du trägst ein' : (first ? first.name : 'der Eröffner')+' trägt ein') : m.id===net.host ? 'leitet das Spiel' : 'dabei';
- const html = (can ? `<div class="host"><div class="qr" id="qr" role="img" aria-label="QR-Code zum Mitspielen"></div><div><small>Code</small><strong>${esc(net.code)}</strong><button type="button" class="btn secondary" data-net="share">Link teilen</button></div></div>` : '') +
-  `<div class="lb">Mitspieler</div><ul class="mates">${M.map(m=>`<li>${!net.plus ? '' : m.id===net.me || (host && net.info[m.id].guest) ? `<button type="button" class="paint" data-net="color" data-id="${esc(m.id)}" aria-label="Farbe für ${esc(m.name)}"><span class="dot ${m.color ? '' : 'no'}"${tint(m)}></span></button>` : m.color ? `<i class="pc" style="margin:0 13px 0 7px"${tint(m)}></i>` : ''}<div class="g"><b>${esc(m.name)}</b><small>${esc(why(m))}</small></div>${host && m.id!==net.me && !net.info[m.id].away ? `<button type="button" data-net="kick" data-id="${esc(m.id)}" aria-label="${esc(m.name)} entfernen">${CROSS}</button>` : ''}</li>`).join('')}</ul>` +
+ const why = m => m.id===net.me ? (host ? 'Du, leitest das Spiel' : 'Du') : net.info[m.id].away ? 'nicht mehr dabei' : net.info[m.id].guest ? 'ohne Gerät, '+(host ? 'du trägst ein' : (first ? first.name : 'der Eröffner')+' trägt ein') : m.id===net.host ? 'leitet das Spiel' : net.srv ? (on(m.id) ? 'verbunden' : 'Verbindung weg') : 'dabei';
+ const html = (net.lan ? (host || link ? '' : `<button type="button" class="btn wide" data-net="scan" style="margin:0 0 4px">${CAM}Neu verbinden</button><p class="note">Beim Eröffner links oben auf „Verbinden“ tippen, dann zeigt sein Gerät einen Code.</p>`) : can ? `<div class="host"><div class="qr" id="qr" role="img" aria-label="QR-Code zum Mitspielen"></div><div><small>Code</small><strong>${esc(net.code)}</strong><button type="button" class="btn secondary" data-net="share">Link teilen</button></div></div>` : '') +
+  `<div class="lb">Mitspieler</div><ul class="mates">${M.map(m=>`<li>${!net.plus ? '' : m.id===net.me || (host && net.info[m.id].guest) ? `<button type="button" class="paint" data-net="color" data-id="${esc(m.id)}" aria-label="Farbe für ${esc(m.name)}"><span class="dot ${m.color ? '' : 'no'}"${tint(m)}></span></button>` : m.color ? `<i class="pc" style="margin:0 13px 0 7px"${tint(m)}></i>` : ''}<div class="g"><b>${esc(m.name)}</b><small>${esc(why(m))}</small></div>${off(m) ? `<button type="button" class="again" data-net="pair">Verbinden</button>` : ''}${host && m.id!==net.me && !net.info[m.id].away ? `<button type="button" data-net="kick" data-id="${esc(m.id)}" aria-label="${esc(m.name)} entfernen">${CROSS}</button>` : ''}</li>`).join('')}</ul>` +
+  (net.srv && can && M.length<6 ? `<button type="button" class="btn ${M.length<2 ? '' : 'secondary'} wide" data-net="pair">${CAM}${M.length<2 ? 'Mitspieler verbinden' : 'Noch jemanden verbinden'}</button>` : '') +
   (host && can && M.length<6 ? '<button type="button" class="btn secondary wide" data-net="guest">Mitspieler ohne Gerät</button>' : '') +
   (!net.plus ? '' : '<div class="lb">Würfel</div>' + (host ? diceSeg('data-net="dice" data-id="', net.dice) : `<p class="note" style="margin-top:0">${net.dice==='app' ? 'Digital: Jeder würfelt am eigenen Gerät'+(net.rolls ? ', alle sehen zu.' : '.') : 'Gewürfelt wird mit echten Würfeln.'}</p>`)) +
   (open ? '' : '<button type="button" class="btn danger wide" data-net="leave">Spiel verlassen</button>');
  if(active.html===html) return; // nichts neu: Fokus und Scrollstand behalten
  active.html = html; box.innerHTML = html;
- if(can) drawQr();
+ if(can && !net.lan) drawQr(joinLink());
 }
-async function drawQr() {
+async function drawQr(text) {
  try { if(!window.qrcode) await loadScript('shared/qrcode.js'); } catch(e) { return; }
- const el = $('qr'); if(!el || !net) return;
- const q = window.qrcode(0,'M'); q.addData(joinLink()); q.make();
+ const el = $('qr'); if(!el) return;
+ const q = window.qrcode(0, text.length>60 ? 'L' : 'M'); q.addData(text); q.make(); // lange Codes lieber gröber als fehlertoleranter: vom Bildschirm gelesen
  const n = q.getModuleCount(); let d = '';
  for(let r=0; r<n; r++) for(let c=0; c<n; c++) if(q.isDark(r,c)) d += `M${c} ${r}h1v1h-1z`;
  el.innerHTML = `<svg viewBox="-2 -2 ${n+4} ${n+4}" shape-rendering="crispEdges" aria-hidden="true"><path d="${d}" fill="#000"/></svg>`;
@@ -2267,6 +2295,10 @@ async function drawQr() {
 async function netAction(what, id) {
  if(what==='create' || what==='join') enter(what);
  if(what==='scan') openScan();
+ if(what==='way') { const v = $('joinName').value.trim(); if(v) keep(NAME, v); way = id; openTogether(); const b = $('modalContent').querySelector('[data-net="way"][aria-pressed="true"]'); if(b) b.focus(); }
+ if(what==='near') openNear();
+ if(what==='pair') openPair();
+ if(what==='answer') openScan(takeAnswer);
  if(what==='dice') { keep(DICE, id); lead('dice', {dice:id}); }
  if(what==='color') {
   const m = net.mates.find(x=>x.id===id); if(!m) return;
@@ -2297,16 +2329,174 @@ async function netAction(what, id) {
  }
 }
 function leave() {
- const a = auth(); dropNet(); toast('Spiel verlassen');
- call('leave', a).catch(()=>{});
+ if(net.srv) shout({t:'ende'}); else call('leave', auth()).catch(()=>{});
+ dropNet(); toast('Spiel verlassen');
 }
 function confirmLeave() {
  if(allDone()) { leave(); return; }
- openModal({ title:'Spiel verlassen?', sub:'Die anderen spielen ohne dich weiter, deine Spalte bleibt bei ihnen stehen. Zurück kannst du in dieser Partie nicht.', onCancel:openNet,
+ openModal({ title:'Spiel verlassen?', sub:net.srv ? 'Dein Gerät führt diese Partie. Wenn du gehst, endet sie für alle, die Zettel bleiben auf den Geräten.' : 'Die anderen spielen ohne dich weiter, deine Spalte bleibt bei ihnen stehen. Zurück kannst du in dieser Partie nicht.', onCancel:openNet,
   action:{label:'Verlassen', cls:'danger', run:leave} });
 }
-// Einladung über den QR-Code: …/QuicKniff/#spiel=K7MPX
+/* ---------- Ohne Internet: Geräte direkt verbunden (shared/nah.js, lädt erst hier) ----------
+   net.lan = Offline-Partie. Das Gerät des Eröffners hat zusätzlich net.srv (Stand samt Schlüsseln aller, nie anzeigen) und rechnet wie sonst
+   der Server: call() → serve(). Die anderen fragen ihn über den Datenkanal: call() → far(). Alles andere (take, sync, Würfel) ist gleich.
+   Nachrichten: {i,fn,args} Aufruf · {i,r} Antwort · hallo (welche Partie) · stand · halten · weg · ende */
+const loadNah = async () => { if(!window.QKNah) await loadScript('shared/nah.js'); return window.QKNah; };
+const peers = {}; // beim Eröffner: Spieler-ID → Verbindung
+let pair = null, far1 = null, asks = {}, askNo = 0; // pair = gerade gezeigtes Angebot, far1 = Verbindung zum Eröffner
+const on = pid => !!window.QKNah && QKNah.up(peers[pid]);
+const off = m => !!net.srv && m.id!==net.me && !net.info[m.id].away && !net.info[m.id].guest && !on(m.id);
+const missing = () => net && net.srv ? net.mates.filter(off) : [];
+const offerIn = t => { const m = String(t).match(/(?:#nah=|^)(QK1[\w+\/~.:,-]{60,400})$/); return m ? m[1] : ''; };
+const okScores = s => Object.entries(s).every(([k,v])=>{ const c = CATS.find(x=>x.id===k); return !!c && validScore(c, v); });
+const tell = (c, m) => { try { c.ch.send(JSON.stringify(m)); } catch(e) {} };
+const shout = (m, but) => Object.values(peers).forEach(c=>{ if(c!==but) tell(c, m); });
+const shut = c => { if(c) { c.shut = true; setTimeout(()=>c.pc.close(), 800); } }; // die letzte Nachricht soll noch ankommen
+function hangUp() {
+ Object.keys(peers).forEach(id=>{ shut(peers[id]); delete peers[id]; });
+ shut(far1); far1 = null; shut(pair); pair = null;
+}
+// Adressen im eigenen Netz gibt der Browser nur mit Kamera-Erlaubnis her; gebraucht wird sie ohnehin
+async function withCam(fn) {
+ if(cam && cam.stream) return fn();
+ const S = await navigator.mediaDevices.getUserMedia({ audio:false, video:{ facingMode:{ideal:'environment'} } });
+ try { return await fn(); } finally { S.getTracks().forEach(t=>t.stop()); }
+}
+const nearErr = e => e.name==='NotAllowedError' ? 'Zum Verbinden braucht QuicKniff die Kamera. Bitte in den Einstellungen des Browsers erlauben.' :
+ e.name==='NotFoundError' || e.name==='OverconstrainedError' ? 'Keine Kamera gefunden. Ohne Kamera geht das Verbinden nicht.' :
+ e.message==='wlan' ? 'Kein Netz gefunden. Bitte erst mit einem WLAN oder Hotspot verbinden.' : 'Das hat nicht geklappt. Bitte noch einmal versuchen.';
+const NO_WAY = 'Keine Verbindung. Seid ihr im selben WLAN oder Hotspot? Hotel- und Gäste-WLANs trennen die Geräte oft, dann hilft ein eigener Hotspot. Klappt es dort nicht, sollte ein anderes Handy den Hotspot öffnen.';
+
+// Eröffner: rechnet für alle
+async function serve(fn, args) {
+ const N = await loadNah(), S = net && net.srv; if(!S) throw Error('zu');
+ const rev = S.rev, r = N.api(S, fn, args, okScores);
+ if(S.rev!==rev) {
+  keepNet();
+  const s = N.json(S);
+  Object.entries(peers).forEach(([id,c])=>{
+   if(S.players.some(p=>p.id===id && !p.away)) tell(c, {t:'stand', s}); else { tell(c, {t:'weg'}); shut(c); delete peers[id]; }
+  });
+ }
+ return r;
+}
+async function openNear() {
+ const name = $('joinName').value.trim(), msg = $('netMsg'); if(!name) { msg.textContent = 'Wie heißt du?'; $('joinName').focus(); return; }
+ keep(NAME, name);
+ try {
+  const N = await loadNah(), g = N.create(name);
+  net = { id:g.srv.id, key:g.key, me:g.me, lan:true, srv:g.srv, status:'open', round:0, rev:0, info:{} };
+  if(pref(DICE)==='app') g.srv.dice = 'app';
+  link = true; take(N.json(g.srv)); connect(); openPair();
+ } catch(e) { msg.textContent = nearErr(e); }
+}
+async function openPair(err) {
+ const used = !pair || pair.used;
+ openModal({ title:'Mitspieler verbinden', sub:'Schritt 1 von 2: Dein Mitspieler scannt diesen Code.', cancel:'Zurück', onCancel:openNet,
+  html:`<div class="qr big" id="qr" role="img" aria-label="QR-Code zum Verbinden"></div><p class="note mid">Danach zeigt sein Gerät auch einen Code.</p><button type="button" class="btn wide" id="answerBtn" data-net="answer" ${used ? 'disabled' : ''}>${CAM}Jetzt seinen Code scannen</button><p class="net-msg" id="netMsg" role="status"></p>` });
+ const me = active = {type:'net', pair:true};
+ if(typeof err==='string') $('netMsg').textContent = err;
+ try {
+  if(used) {
+   const N = await loadNah(), p = await withCam(()=>N.offer());
+   if(!net || !net.srv) { p.pc.close(); return; }
+   if(pair && !pair.pid) shut(pair); pair = p; host(p);
+  }
+  if(active!==me) return;
+  $('answerBtn').disabled = false; drawQr(location.origin + location.pathname + '#nah=' + pair.text);
+ } catch(e) { if(active===me) $('netMsg').textContent = nearErr(e); }
+}
+async function takeAnswer(text, msg, again) {
+ const p = pair; if(!p) { openPair(); return; }
+ let ok = false;
+ try { ok = await QKNah.accept(p, text); } catch(e) { p.used = true; openPair(nearErr(e)); return; }
+ if(!ok) { msg('Dieser Code ist veraltet. Dein Mitspieler soll deinen Code noch einmal scannen.'); again(); return; }
+ p.used = true; msg('Verbinde …');
+ setTimeout(()=>{ if(!p.pid && !p.shut) { shut(p); if(active && active.type==='scan') openPair(NO_WAY); } }, 15000);
+}
+// Verbindung beim Eröffner: erst mit gültigem Schlüssel oder nach dem Beitreten gehört sie zu einem Spieler
+function host(c) {
+ const bind = pid => {
+  if(peers[pid]!==c) { shut(peers[pid]); peers[pid] = c; c.pid = pid; }
+  if(active && (active.type==='scan' || active.pair)) { openNet(); toast((net.mates.find(m=>m.id===pid) || {name:'Mitspieler'}).name+' ist verbunden'); }
+ };
+ const seen = () => { if(net && net.srv) { render(); paintNet(); } };
+ c.ch.onopen = ()=>{ if(net && net.srv) tell(c, {t:'hallo', id:net.id}); };
+ c.ch.onclose = c.pc.onconnectionstatechange = ()=>{ if(c.pid && c.ch.readyState==='closed' && peers[c.pid]===c) delete peers[c.pid]; if(c.pid) seen(); };
+ c.ch.onmessage = async e=>{
+  let m; try { m = JSON.parse(e.data); } catch(x) { return; }
+  if(!m || !net || !net.srv || c.shut) return;
+  if(m.t==='halten') { if(c.pid && m.p && m.p.p===c.pid) { seeHold(m.p); shout(m, c); } return; }
+  if(!['join','state','set','roll','rename','color','leave'].includes(m.fn) || !m.args || typeof m.args!=='object' || (m.fn==='join' && c.pid)) return;
+  const rev = net.srv.rev, r = await serve(m.fn, m.args);
+  tell(c, {i:m.i, r});
+  const p = m.fn==='join' ? r.key && r : !r.error && m.fn!=='leave' && net.srv.players.find(x=>x.key && x.key===m.args.p_key);
+  if(net.srv.rev!==rev) take(QKNah.json(net.srv));
+  if(p) { const fresh = peers[p.me || p.id]!==c; bind(p.me || p.id); if(fresh) seen(); }
+ };
+}
+
+// Mitspieler: fragt den Eröffner
+function far(fn, args) {
+ return new Promise((ok, no)=>{
+  const c = far1, i = ++askNo; if(!window.QKNah || !QKNah.up(c)) { no(Error('zu')); return; }
+  const t = setTimeout(()=>{ delete asks[i]; no(Error('zeit')); }, 8000);
+  asks[i] = r=>{ clearTimeout(t); delete asks[i]; ok(r); };
+  tell(c, {i, fn, args});
+ });
+}
+async function takeOffer(text) {
+ if(net && (!net.lan || net.srv || net.over)) { openNet(); toast('Du bist schon in einem Spiel'); return; }
+ if(!canNear) { openTogether(); toast('Dieser Browser kann keine Geräte direkt verbinden'); return; }
+ if(!net && !pref(NAME)) {
+  openModal({ title:'Mitspielen', sub:'Jeder füllt am eigenen Gerät seinen Block.', cancel:'Schließen',
+   html:'<form id="joinForm"><label class="lb" for="joinName">Dein Name</label><input class="field" id="joinName" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words"><button type="submit" class="btn wide" id="joinBtn">Mitspielen</button></form><p class="net-msg" id="netMsg" role="status"></p>' });
+  active = {type:'net', offer:text}; return;
+ }
+ const back = ()=>{ if(far1===c) { shut(c); far1 = null; } openTogether(); };
+ let c = null;
+ try {
+  const N = await loadNah(), go = ()=>N.answer(text, x=>client(x));
+  c = await withCam(go).catch(e=>{ if(/^(NotAllowed|NotFound|NotReadable|Overconstrained)Error$/.test(e.name)) return go(); throw e; }); // ohne Kamera klappt es in manchen Netzen trotzdem
+ } catch(e) { openTogether(); const m = $('netMsg'); if(m) m.textContent = nearErr(e); else toast(nearErr(e)); return; }
+ shut(far1); far1 = c;
+ openModal({ title:'Fast verbunden', sub:'Schritt 2 von 2: Zeig diesen Code dem Gerät, das das Spiel eröffnet hat.', cancel:'Abbrechen', onCancel:back,
+  html:'<div class="qr big" id="qr" role="img" aria-label="QR-Code zum Verbinden"></div><p class="note mid">Sobald er gescannt ist, geht es von selbst weiter.</p>' });
+ active = {type:'near'}; drawQr(c.text);
+}
+function client(c) {
+ const mineNow = ()=>far1===c, state = ()=>{ if(mineNow() && net && net.lan && c.in) { const up = QKNah.up(c); if(up!==link) { setLink(up); if(up) pull(); } } };
+ c.ch.onclose = c.pc.onconnectionstatechange = state;
+ c.ch.onmessage = async e=>{
+  let m; try { m = JSON.parse(e.data); } catch(x) { return; }
+  if(!m || !mineNow()) return;
+  if(m.i && m.r) { const s = m.r; if(asks[m.i] && (!s.players || QKNah.okStand(s))) asks[m.i](s); return; }
+  if(m.t==='hallo') { hello(c, m.id); return; }
+  if(!net || !net.lan) return;
+  if(m.t==='stand' && QKNah.okStand(m.s)) { take(m.s); sync(); }
+  if(m.t==='halten') seeHold(m.p);
+  if(m.t==='weg') lost();
+  if(m.t==='ende') { if(playing() && allDone()) { net.over = true; keepNet(); connect(); render(); } else lost(); }
+ };
+}
+async function hello(c, id) {
+ const wait = active && active.type==='near';
+ if(net) { // schon dabei: nur die Verbindung ist neu
+  if(net.id!==id) { shut(c); far1 = null; openNet(); toast('Das ist ein anderes Spiel'); return; }
+  c.in = true; if(wait) closeModal(); link = true; render(); toast('Wieder verbunden'); pull(); return;
+ }
+ let r; try { r = await far('join', {p_name:pref(NAME)}); } catch(e) { r = {error:'netz'}; }
+ if(far1!==c || net) return;
+ if(r.error || !r.key || !r.players) { shut(c); far1 = null; openTogether(); toast(errText(r.error)); return; }
+ net = { id:r.id, key:r.key, me:r.me, lan:true, status:'open', round:0, rev:0, info:{} };
+ c.in = true; link = true; take(r); connect();
+ if(net && net.status==='open') openNet();
+}
+
+// Einladung über den QR-Code: …/QuicKniff/#spiel=K7MPX (ohne Internet: #nah=QK1…)
 function fromLink() {
+ const o = offerIn(location.hash);
+ if(o) { window.history.replaceState(null, '', location.pathname + location.search); takeOffer(o); return; }
  const m = location.hash.match(/^#spiel=([0-9a-z]{5})$/i); if(!m) return;
  window.history.replaceState(null, '', location.pathname + location.search);
  const code = m[1].toUpperCase(), other = net && net.code!==code;
@@ -2316,7 +2506,7 @@ function fromLink() {
 window.addEventListener('hashchange', fromLink);
 
 render();
-if(net) { connect(); pull(); }
+if(net) { if(net.lan) setLink(!!net.srv); connect(); if(!net.lan) pull(); }
 fromLink();
 // Allererster Besuch: gleich nach Würfeln, Namen und Farben fragen (nur einmal, nie über einer Einladung)
 if(!net && !state.setup && !anyScore() && !$('modalBackdrop').classList.contains('open')) { state.setup = true; save(); openNewGame(true); }

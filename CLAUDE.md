@@ -19,6 +19,7 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 | `index.html` | komplette App: CSS (`<style>`), Markup, Spiellogik |
 | `shared/qrcode.js` | QR-Code (qrcode-generator 2.0.4, MIT, verkleinert), lädt erst im Warteraum |
 | `shared/jsqr.js` | liest QR-Codes aus dem Kamerabild (jsQR 1.4.0, Apache-2.0, verkleinert), lädt erst in `openScan()` |
+| `shared/nah.js` | Offline-Partie `QKNah`: WebRTC-Codes und `api()` = Regeln der Datenbank in JS, lädt erst bei Bedarf (`loadNah()`), läuft auch in Node |
 | `datenbank/` | SQL für das Supabase-Projekt „ohne-login“, `test.sh` + `test/` (Nachbau und Prüfungen), `live.mjs` (Probepartie gegen die echte Datenbank) |
 | `.github/workflows/datenbank-wach.yml` | täglich eine Probepartie: hält das Gratis-Projekt „ohne-login“ wach und meldet Ausfälle |
 | `sw.js` | Service Worker (Offline) |
@@ -48,7 +49,10 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 - `net.plus` = Datenbank liefert Farben und Würfelart (Migration 20261229190000); ohne sie sind beide Bedienteile ausgeblendet.
 - `net.rolls` = Server würfelt (Migration 20261229210000, `quickniff_roll`); ohne sie würfelt das Gerät und nichts wird gezeigt. `p_n` = wievielter Wurf, daher würfelt ein zweiter Versuch nach verlorener Antwort nicht neu. `turnRoll()` leitet `state.roll` aus `net.info[id].roll` ab, `paintLive()` malt die Kopfzeile, `followDice()` das Fenster der Zuschauer; was liegen bleibt, geht als Broadcast `halten` (nur Anzeige).
 - Wer ging (`gone()`), bleibt blass stehen, zählt aber nicht mehr: für Zugfolge, Ergebnis und Bestenliste `present()` statt `state.players` nehmen.
-- Links: `#spiel=<CODE>`. Kein Hinweis-Toast für Einträge anderer (verdeckt die Summenzeile), das Feld leuchtet kurz auf.
+- Ohne Verbindung (`OFFLINE`): „Auf diesem Gerät würfeln“ setzt `info[pid].own`, der Zug bleibt dann lokal (`undoOwn()` räumt auf) und fehlt in der Statistik des Servers.
+- **Offline-Partie** (`net.lan`, Abschnitt „Ohne Internet“): Das Gerät des Eröffners hält den Stand in `net.srv` (samt Schlüsseln aller, nie anzeigen, loggen oder exportieren) und rechnet mit `QKNah.api`; `call()` geht an `serve()` (Eröffner) oder `far()` (Gast) statt an Supabase, alles andere bleibt gleich. Verbinden: Angebot `#nah=QK1…` als QR, Antwort `QA1…` zurückscannen; keine STUN-Server, keine Anfrage ins Internet. `withCam()` ist Pflicht, sonst liefert der Browser keine echten WLAN-Adressen. Nach dem Neuladen wird neu gescannt; geht der Eröffner, endet die Partie für alle.
+- Regel in der Datenbank geändert → auch `QKNah.api`, geprüft von `datenbank/test/gleich.cjs` (läuft in `test.sh` mit).
+- Links: `#spiel=<CODE>`, `#nah=<Angebot>`. Kein Hinweis-Toast für Einträge anderer (verdeckt die Summenzeile), das Feld leuchtet kurz auf.
 
 ## Design
 - Apple-Designsprache wie das mvs2-Dashboard: Systemschrift, Karten auf Grau, Linien-Symbole statt Emojis, Theme in `localStorage['overall-theme']`.

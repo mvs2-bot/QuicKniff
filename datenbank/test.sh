@@ -13,3 +13,4 @@ run -f test/nachbau.sql
 for f in [0-9]*.sql; do run -f "$f"; done
 run -f test/pruefung.sql 2>&1 | sed -E 's/^psql:[^ ]+ NOTICE:  //'
 echo "Alle Prüfungen bestanden."
+if command -v node >/dev/null; then PSQL="$PG_BIN/psql" node test/gleich.cjs "$DIR" 54331; fi

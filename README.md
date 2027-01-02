@@ -21,6 +21,8 @@ Der schnelle digitale Kniff-Block für 1–6 Spieler, direkt im Browser.
 - **Details:** Info-Leiste (wer ist dran, Runde, Stand, Felder, Abstand zum Bonus je Spieler), Zwischensummen und getönter Spalte des Spielers, der dran ist; quer stehen oberer und unterer Block nebeneinander
 - **Handy quer:** beide Blöcke nebeneinander, der ganze Zettel passt auf einen Bildschirm
 - **Zusammen spielen:** jeder am eigenen Gerät, ohne Konto. Einer eröffnet, die anderen scannen den QR-Code (Kamera-App oder „QR-Code scannen“ in QuicKniff), öffnen den Link oder tippen den fünfstelligen Code ein (bis zu sechs Spieler, auch Mitspieler ohne Gerät). Jeder füllt nur seine Spalte, die Einträge der anderen erscheinen sofort; ohne Netz geht es weiter, Einträge werden nachgeschickt. Danach Revanche, fertige Partien landen auf allen Geräten in der Bestenliste. Die eigene Partie auf dem Gerät bleibt daneben unberührt
+- **Ohne Internet zusammen spielen:** alle im selben WLAN oder im Hotspot eines Handys, auch ganz ohne Empfang. Eröffner und Mitspieler scannen gegenseitig je einen QR-Code, danach sprechen die Geräte direkt miteinander (WebRTC, ohne Server). Schließt jemand die App, genügt „Verbinden“ und neu scannen, der Zettel bleibt. Jedes Gerät muss QuicKniff einmal mit Internet geöffnet haben; die Kamera-Erlaubnis ist nötig, auch damit der Browser die Adresse im WLAN herausgibt
+- **Netz weg mitten in der Partie:** statt zu warten, auf dem eigenen Gerät weiterwürfeln; der Eintrag wird nachgeschickt
 - **Sichern:** Spielstand bleibt im Local Storage; Export und Import als JSON-Datei
 - **Hell/Dunkel-Modus:** gemeinsame Einstellung mit dem Dashboard (`overall-theme`)
 - **PWA:** installierbar (Icons für iPhone und Android) und offline nutzbar; beim ersten Besuch ein Hinweis zum Installieren (Testen mit `?install=1`)
@@ -31,6 +33,7 @@ Der schnelle digitale Kniff-Block für 1–6 Spieler, direkt im Browser.
 - `sw.js`: Service Worker; bei neuen oder umbenannten Dateien die Cache-Version erhöhen
 - `shared/qrcode.js`: QR-Code für den Warteraum ([qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4, MIT), wird erst dort geladen
 - `shared/jsqr.js`: liest den QR-Code aus dem Kamerabild ([jsQR](https://github.com/cozmo/jsQR) 1.4.0, Apache-2.0), lädt erst beim Scannen; das Bild verlässt das Gerät nicht
+- `shared/nah.js`: Partien ohne Internet: Verbindung, Codes und die Spielregeln, die sonst die Datenbank prüft
 - `datenbank/`: Tabellen und Funktionen für gemeinsame Partien, `./datenbank/test.sh` prüft sie lokal
 - `.github/workflows/datenbank-wach.yml`: tägliche Probepartie, weil Supabase ungenutzte Gratis-Projekte pausiert
 - `/shared/ios-nav.js`: gemeinsame Navigation, zentral aus dem Repo `mvs2-bot.github.io` geladen
@@ -42,6 +45,7 @@ Supabase-Projekt „ohne-login“, völlig getrennt von der Datenbank der Apps m
 
 Nur wer „Zusammen“ nutzt, sendet etwas: Vorname, Punkte, Farbe und Reihenfolge liegen dann auf dem Server und werden spätestens rund 24 Stunden
 nach dem letzten Eintrag gelöscht (nicht gestartete Spiele nach 2 Stunden). Kein Konto, kein Standort. Wer den Code kennt, kann mitspielen, solange noch nichts eingetragen ist.
+Bei „Ohne Internet“ geht nichts auf einen Server: Der Stand liegt nur auf den beteiligten Geräten.
 
 Teil des Dashboards [mvs2-bot.github.io](https://mvs2-bot.github.io/).
 
